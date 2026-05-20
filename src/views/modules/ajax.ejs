@@ -1,0 +1,98 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module G</div>
+    <h1 data-testid="page-title">AJAX & API</h1>
+    <p>Hit real REST endpoints. Test slow responses, forced errors, race conditions, and Server-Sent Events.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>HTTP methods</h3>
+    <div class="flex flex-gap-1 flex-wrap mb-2">
+      <button class="btn btn-success" data-call="GET" data-url="/ajax/get" data-testid="ajax-get">GET</button>
+      <button class="btn btn-info"    data-call="POST" data-url="/ajax/post" data-testid="ajax-post">POST</button>
+      <button class="btn btn-warning" data-call="PUT" data-url="/ajax/put" data-testid="ajax-put">PUT</button>
+      <button class="btn btn-danger"  data-call="DELETE" data-url="/ajax/delete" data-testid="ajax-delete">DELETE</button>
+    </div>
+    <pre class="text-mono" id="api-output" data-testid="api-output" style="background:var(--surface-2);padding:14px;border-radius:10px;font-size:.85rem;min-height:120px;border:1px solid var(--border);overflow:auto"></pre>
+  </div>
+
+  <div class="card">
+    <h3>Slow API (4 seconds)</h3>
+    <button class="btn btn-primary" id="slow-btn" data-testid="slow-btn">Call /ajax/slow</button>
+    <div class="mt-2" id="slow-status" data-testid="slow-status">Idle</div>
+  </div>
+
+  <div class="card">
+    <h3>Forced errors</h3>
+    <div class="flex flex-gap-1 flex-wrap">
+      <button class="btn btn-secondary" data-fail="400" data-testid="err-400">400</button>
+      <button class="btn btn-secondary" data-fail="401" data-testid="err-401">401</button>
+      <button class="btn btn-secondary" data-fail="404" data-testid="err-404">404</button>
+      <button class="btn btn-secondary" data-fail="500" data-testid="err-500">500</button>
+      <button class="btn btn-secondary" data-fail="503" data-testid="err-503">503</button>
+    </div>
+    <pre class="text-mono mt-2" id="err-out" data-testid="err-out" style="background:var(--surface-2);padding:14px;border-radius:10px;font-size:.85rem;min-height:80px;border:1px solid var(--border)"></pre>
+  </div>
+
+  <div class="card">
+    <h3>Race condition (5 parallel calls)</h3>
+    <button class="btn btn-primary" id="race-btn" data-testid="race-btn">Fire 5 in parallel</button>
+    <div id="race-out" data-testid="race-out" class="mt-2"></div>
+  </div>
+
+  <div class="card" style="grid-column:span 2">
+    <h3>Server-Sent Events (SSE) feed</h3>
+    <button class="btn btn-primary" id="sse-start" data-testid="sse-start">Start stream</button>
+    <button class="btn btn-secondary" id="sse-stop" data-testid="sse-stop">Stop</button>
+    <div class="mt-2" id="sse-out" data-testid="sse-out" style="font-family:monospace;font-size:.85rem;max-height:200px;overflow:auto;background:var(--surface-2);padding:12px;border-radius:10px;border:1px solid var(--border)"></div>
+  </div>
+</div>
+
+<script>
+const api = document.getElementById('api-output');
+document.querySelectorAll('[data-call]').forEach(b => b.addEventListener('click', async () => {
+  api.textContent = '⏳ Calling…';
+  try {
+    const opt = { method: b.dataset.call, headers: { 'Content-Type': 'application/json' } };
+    if (['POST','PUT'].includes(b.dataset.call)) opt.body = JSON.stringify({ from: 'ajax-page', sample: 42 });
+    const r = await fetch(b.dataset.url, opt);
+    api.textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) { api.textContent = e.message; }
+}));
+
+document.getElementById('slow-btn').addEventListener('click', async () => {
+  const s = document.getElementById('slow-status');
+  s.innerHTML = '<span class="spinner sm"></span> Waiting…';
+  const r = await fetch('/ajax/slow');
+  const d = await r.json();
+  s.innerHTML = '<span class="text-success" data-testid="slow-done">✓ Resolved: ' + JSON.stringify(d) + '</span>';
+});
+
+const errOut = document.getElementById('err-out');
+document.querySelectorAll('[data-fail]').forEach(b => b.addEventListener('click', async () => {
+  const r = await fetch('/ajax/fail/' + b.dataset.fail);
+  errOut.textContent = `Status: ${r.status} ${r.statusText}\n` + JSON.stringify(await r.json(), null, 2);
+}));
+
+document.getElementById('race-btn').addEventListener('click', async () => {
+  const o = document.getElementById('race-out');
+  o.innerHTML = '<span class="spinner sm"></span> Firing 5 calls…';
+  const t0 = performance.now();
+  const results = await Promise.all([1,2,3,4,5].map(() => fetch('/ajax/get').then(r => r.json())));
+  const elapsed = (performance.now() - t0).toFixed(0);
+  o.innerHTML = `<span class="badge badge-success" data-testid="race-done">5 calls done in ${elapsed}ms</span><pre class="text-mono mt-1" style="font-size:.8rem;background:var(--surface-2);padding:10px;border-radius:8px">${JSON.stringify(results, null, 2)}</pre>`;
+});
+
+let sse = null;
+document.getElementById('sse-start').addEventListener('click', () => {
+  if (sse) return;
+  sse = new EventSource('/ajax/sse');
+  const out = document.getElementById('sse-out');
+  out.textContent = '';
+  sse.onmessage = e => { out.textContent += e.data + '\n'; out.scrollTop = out.scrollHeight; };
+  sse.onerror = () => { sse?.close(); sse = null; };
+});
+document.getElementById('sse-stop').addEventListener('click', () => { sse?.close(); sse = null; });
+</script>

@@ -1,0 +1,153 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module C</div>
+    <h1 data-testid="page-title">Buttons & Interactions</h1>
+    <p>Single click, double click, right click, hover, long press, loading states, toggle, button groups.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Click variants</h3>
+    <div class="flex flex-gap-1 flex-wrap mb-2">
+      <button class="btn btn-primary" id="btn-single" data-testid="btn-single">Single click</button>
+      <button class="btn btn-secondary" id="btn-double" data-testid="btn-double">Double click</button>
+      <button class="btn btn-warning" id="btn-right" data-testid="btn-right">Right click</button>
+      <button class="btn btn-info" id="btn-long" data-testid="btn-long">Long press (1s)</button>
+    </div>
+    <div class="alert alert-info" data-testid="click-result" id="click-result">No clicks yet.</div>
+  </div>
+
+  <div class="card">
+    <h3>Hover & tooltip</h3>
+    <p class="text-muted">Hover the button to reveal extra UI.</p>
+    <div class="flex flex-gap-2 flex-wrap" id="hover-zone">
+      <button class="btn btn-secondary" data-tip="I appear on hover!" data-testid="btn-hover">Hover me</button>
+      <span class="chip" id="hover-flag" data-testid="hover-flag" style="display:none">Pointer is over the button</span>
+    </div>
+    <p class="text-muted mt-3">Hover-revealed actions:</p>
+    <div id="hover-card" class="card" style="background:var(--surface-2);position:relative" data-testid="hover-card">
+      <h4 class="mb-0">Account: Acme Corp</h4>
+      <p class="text-muted mb-0">Hover this card for actions</p>
+      <div class="hover-actions" style="position:absolute;top:14px;right:14px;display:none">
+        <button class="btn btn-sm btn-primary" data-testid="card-edit">Edit</button>
+        <button class="btn btn-sm btn-danger" data-testid="card-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Loading state</h3>
+    <p class="text-muted">Becomes disabled and shows spinner for 2 seconds.</p>
+    <button class="btn btn-primary" id="btn-loading" data-testid="btn-loading">Save</button>
+    <span class="text-muted ml-2" id="loading-status" data-testid="loading-status"></span>
+  </div>
+
+  <div class="card">
+    <h3>Disabled → enabled after delay</h3>
+    <p class="text-muted">Locked for 3 seconds, then automatically enables.</p>
+    <button class="btn btn-primary" id="btn-delayed" data-testid="btn-delayed" disabled>Wait 3s…</button>
+  </div>
+
+  <div class="card">
+    <h3>Toggle button</h3>
+    <button class="btn btn-secondary" id="btn-toggle" data-testid="btn-toggle" aria-pressed="false">OFF</button>
+  </div>
+
+  <div class="card">
+    <h3>Button group</h3>
+    <div class="flex" data-testid="btn-group">
+      <button class="btn btn-secondary" data-testid="bg-left" style="border-radius:10px 0 0 10px">Left</button>
+      <button class="btn btn-secondary" data-testid="bg-mid" style="border-radius:0;border-left:none;border-right:none">Middle</button>
+      <button class="btn btn-secondary" data-testid="bg-right" style="border-radius:0 10px 10px 0">Right</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Icon-only button (no text, ARIA-only)</h3>
+    <button class="icon-btn" aria-label="favorite" data-testid="icon-favorite">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9"/></svg>
+    </button>
+    <span class="text-muted ml-2">Locate by aria-label or by the SVG inside.</span>
+  </div>
+
+  <div class="card">
+    <h3>Right-click context menu</h3>
+    <p class="text-muted">Right click the area below to open a custom menu.</p>
+    <div id="ctx-zone" data-testid="ctx-zone" style="height:140px;border:2px dashed var(--border);border-radius:10px;display:grid;place-items:center;color:var(--text-muted)">Right-click here</div>
+    <div id="ctx-menu" data-testid="ctx-menu" style="display:none;position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-lg);padding:6px;min-width:160px;z-index:100">
+      <div class="nav-item" data-testid="ctx-cut">✂️  Cut</div>
+      <div class="nav-item" data-testid="ctx-copy">📋  Copy</div>
+      <div class="nav-item" data-testid="ctx-paste">📌  Paste</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Link types</h3>
+    <p class="flex flex-gap-1 flex-wrap" style="gap:14px">
+      <a href="/" data-testid="link-home">Internal link</a>
+      <a href="https://example.com" data-testid="link-external">External link</a>
+      <a href="/files" target="_blank" rel="noopener" data-testid="link-newtab">New tab (target=_blank)</a>
+      <a href="#anchor" data-testid="link-anchor">Anchor link</a>
+      <a href="javascript:void(0)" data-testid="link-noop">JS no-op</a>
+      <a href="mailto:test@example.com" data-testid="link-mail">mailto:</a>
+    </p>
+  </div>
+</div>
+
+<style>
+  #hover-card:hover .hover-actions { display: block !important; }
+</style>
+<script>
+const out = document.getElementById('click-result');
+function log(t){ out.textContent = t; }
+document.getElementById('btn-single').addEventListener('click', () => log('Single click @ ' + new Date().toLocaleTimeString()));
+document.getElementById('btn-double').addEventListener('dblclick', () => log('Double click @ ' + new Date().toLocaleTimeString()));
+document.getElementById('btn-right').addEventListener('contextmenu', e => { e.preventDefault(); log('Right click @ ' + new Date().toLocaleTimeString()); });
+
+let pressTimer;
+const lp = document.getElementById('btn-long');
+lp.addEventListener('mousedown', () => pressTimer = setTimeout(() => log('Long press detected @ ' + new Date().toLocaleTimeString()), 1000));
+lp.addEventListener('mouseup', () => clearTimeout(pressTimer));
+lp.addEventListener('mouseleave', () => clearTimeout(pressTimer));
+
+const flag = document.getElementById('hover-flag');
+document.querySelector('[data-testid=btn-hover]').addEventListener('mouseenter', () => flag.style.display = 'inline-flex');
+document.querySelector('[data-testid=btn-hover]').addEventListener('mouseleave', () => flag.style.display = 'none');
+
+const lb = document.getElementById('btn-loading');
+const ls = document.getElementById('loading-status');
+lb.addEventListener('click', () => {
+  lb.disabled = true;
+  lb.innerHTML = '<span class="spinner sm" style="border-color:rgba(255,255,255,.4);border-top-color:white"></span> Saving…';
+  ls.textContent = '';
+  setTimeout(() => { lb.disabled = false; lb.textContent = 'Save'; ls.textContent = '✓ Saved'; }, 2000);
+});
+
+const bd = document.getElementById('btn-delayed');
+let s = 3;
+const ti = setInterval(() => {
+  s--;
+  bd.textContent = s > 0 ? 'Wait ' + s + 's…' : 'Click me';
+  if (s <= 0) { bd.disabled = false; clearInterval(ti); }
+}, 1000);
+
+const tg = document.getElementById('btn-toggle');
+tg.addEventListener('click', () => {
+  const on = tg.getAttribute('aria-pressed') === 'true';
+  tg.setAttribute('aria-pressed', String(!on));
+  tg.textContent = on ? 'OFF' : 'ON';
+  tg.classList.toggle('btn-success', !on);
+  tg.classList.toggle('btn-secondary', on);
+});
+
+const ctx = document.getElementById('ctx-zone');
+const menu = document.getElementById('ctx-menu');
+ctx.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  menu.style.display = 'block';
+  menu.style.left = e.pageX + 'px';
+  menu.style.top = e.pageY + 'px';
+});
+document.addEventListener('click', () => menu.style.display = 'none');
+</script>

@@ -1,0 +1,42 @@
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div>
+      <h2>Forgot password 🔑</h2>
+      <p>Enter your email and we'll send a reset token. For tests, the token is shown directly on the success page.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <a href="/" class="app-brand lg mb-3" aria-label="Testver home">
+        <span class="logo">
+          <img src="/static/img/logo.svg" alt="Testver" class="logo-light">
+          <img src="/static/img/dark-logo.svg" alt="Testver" class="logo-dark">
+        </span>
+        <span class="brand-text" data-testid="brand-text">Testver</span>
+      </a>
+      <h1 data-testid="page-title">Reset your password</h1>
+
+      <% if (typeof sent !== 'undefined' && sent) { %>
+        <div class="alert alert-success" data-testid="reset-sent">
+          <span>If an account with <strong><%= email %></strong> exists, a reset email has been sent.</span>
+        </div>
+        <% if (typeof token !== 'undefined' && token) { %>
+          <div class="card mt-2" style="background:var(--surface-2)">
+            <span class="text-muted" style="font-size:.78rem">Test-only: visible reset token</span>
+            <div class="text-mono mt-1" data-testid="reset-token" style="font-size:1.05rem"><%= token %></div>
+          </div>
+        <% } %>
+        <p class="text-muted mt-3 text-center"><a href="/auth/login">← Back to login</a></p>
+      <% } else { %>
+        <form method="post" action="/auth/forgot" data-testid="forgot-form">
+          <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <input type="email" name="email" id="email" class="form-control" required data-testid="email-input">
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" data-testid="forgot-submit">Send reset link</button>
+        </form>
+        <p class="text-muted mt-3 text-center"><a href="/auth/login" data-testid="back-login">← Back to login</a></p>
+      <% } %>
+    </div>
+  </div>
+</div>

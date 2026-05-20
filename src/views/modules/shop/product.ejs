@@ -1,0 +1,114 @@
+<div class="flex-between mb-2" style="gap:14px;flex-wrap:wrap">
+  <nav data-testid="breadcrumbs" style="display:flex;gap:6px;align-items:center;font-size:.9rem;color:var(--text-muted)">
+    <a href="/shop">Shop</a><span>/</span>
+    <a href="/shop?category=<%= encodeURIComponent(product.categoryName) %>"><%= product.categoryName %></a><span>/</span>
+    <span class="text-brand"><%= product.name %></span>
+  </nav>
+  <div class="flex flex-gap-1">
+    <a href="/shop" class="btn btn-secondary btn-sm" data-testid="back-to-shop">← Back to shop</a>
+    <a href="/shop/cart" class="btn btn-primary btn-sm" data-testid="cart-link">
+      🛒 Cart (<span data-testid="cart-count"><%= cart.count %></span>)
+    </a>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div>
+    <img src="<%= product.image %>" data-testid="product-image" style="width:100%;border-radius:14px;background:var(--gray-100)">
+    <div class="flex flex-gap-1 mt-2" data-testid="product-thumbs">
+      <% [1,2,3,4].forEach(i => { %>
+        <img src="https://picsum.photos/seed/p<%= product.id %>-<%= i %>/120/80" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer" data-testid="thumb-<%= i %>">
+      <% }) %>
+    </div>
+  </div>
+  <div>
+    <span class="badge badge-brand"><%= product.categoryName %></span>
+    <h1 data-testid="page-title" class="mt-1"><%= product.name %></h1>
+    <div class="flex flex-gap-1 mb-2">
+      <span class="text-warning" style="font-size:1.1rem">★ <%= product.rating %></span>
+      <span class="text-muted">· SKU <code><%= product.sku %></code></span>
+    </div>
+    <div style="font-size:2rem;font-weight:800;color:var(--brand-600)" data-testid="product-price">$<%= product.price.toFixed(2) %></div>
+    <p class="text-muted mt-2" data-testid="product-desc"><%= product.description %></p>
+
+    <div class="form-group" style="max-width:200px">
+      <label class="form-label">Quantity</label>
+      <input class="form-control" type="number" min="1" value="1" id="qty" data-testid="product-qty">
+    </div>
+    <div class="flex flex-gap-1">
+      <button class="btn btn-primary btn-lg" id="add-btn" data-testid="add-to-cart">Add to cart</button>
+      <button class="btn btn-secondary btn-lg" data-testid="wishlist">♥ Wishlist</button>
+    </div>
+
+    <div class="alert alert-success mt-2" id="add-confirm" data-testid="add-confirm" style="display:none"></div>
+
+    <div class="card mt-3" style="background:var(--surface-2)">
+      <div class="text-muted" style="font-size:.85rem">Stock</div>
+      <div class="<%= product.stock > 0 ? 'text-success' : 'text-danger' %> fw-700"><%= product.stock > 0 ? `${product.stock} in stock` : 'Out of stock' %></div>
+    </div>
+  </div>
+</div>
+
+<h3 class="mt-4">Reviews</h3>
+<div class="grid grid-2" data-testid="reviews">
+  <% reviews.forEach(r => { %>
+    <div class="card" data-testid="review-<%= r.id %>">
+      <div class="flex-between">
+        <strong><%= r.userName %></strong>
+        <span class="text-warning">★ <%= r.rating %></span>
+      </div>
+      <p class="text-muted mt-1 mb-0"><%= r.comment %></p>
+    </div>
+  <% }) %>
+  <% if (!reviews.length) { %><p class="text-muted">No reviews yet.</p><% } %>
+</div>
+
+<h3 class="mt-4">Related products</h3>
+<div class="grid grid-4" data-testid="related-grid">
+  <% related.forEach(p => { %>
+    <a href="/shop/product/<%= p.id %>" class="card" style="padding:0;overflow:hidden;color:var(--text)" data-testid="related-<%= p.id %>">
+      <img src="<%= p.image %>" style="width:100%;height:120px;object-fit:cover">
+      <div style="padding:12px"><strong style="font-size:.9rem"><%= p.name %></strong><div class="text-brand mt-1">$<%= p.price.toFixed(2) %></div></div>
+    </a>
+  <% }) %>
+</div>
+
+<script>
+document.getElementById('add-btn').addEventListener('click', async () => {
+  const qty = +document.getElementById('qty').value;
+  const productName = '<%= product.name.replace(/'/g,"\\'") %>';
+  const btn = document.getElementById('add-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner sm" style="border-color:rgba(255,255,255,.4);border-top-color:white"></span> Adding…';
+  try {
+    const r = await fetch('/shop/cart/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId: <%= product.id %>, quantity: qty })
+    });
+    const d = await r.json();
+    // Update header cart-count badge in place
+    const headerCount = document.querySelector('[data-testid="cart-count"]');
+    if (headerCount && d.cart) headerCount.textContent = d.cart.count;
+
+    // Render an inline confirmation with View cart / Continue shopping buttons
+    const confirm = document.getElementById('add-confirm');
+    confirm.innerHTML = `
+      <div class="flex-between flex-wrap" style="gap:12px">
+        <span><strong>✓ Added ${qty} × ${productName}</strong> to your cart.</span>
+        <div class="flex flex-gap-1">
+          <a href="/shop" class="btn btn-secondary btn-sm" data-testid="confirm-continue">Continue shopping</a>
+          <a href="/shop/cart" class="btn btn-primary btn-sm" data-testid="confirm-view-cart">🛒 View cart →</a>
+        </div>
+      </div>`;
+    confirm.style.display = 'block';
+    confirm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    toast('Added to cart', 'success');
+  } catch (e) {
+    toast('Failed to add: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Add to cart';
+  }
+});
+</script>

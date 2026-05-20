@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body data-page="<%= typeof page !== 'undefined' ? page : 'home' %>">
+  <%- include('partials/header') %>
+  <div class="app-shell">
+    <%- include('partials/sidebar') %>
+    <main class="app-content" data-testid="app-content">
+      <%- body %>
+    </main>
+  </div>
+  <%- include('partials/footer') %>
+</body>
+</html>

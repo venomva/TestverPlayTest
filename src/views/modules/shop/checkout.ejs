@@ -1,0 +1,115 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Checkout · Step <%= step %> of 5</div>
+    <h1 data-testid="page-title">Checkout</h1>
+  </div>
+  <div class="flex flex-gap-1">
+    <a href="/shop" class="btn btn-ghost" data-testid="ck-back-to-shop">← Back to shop</a>
+    <a href="/shop/cart" class="btn btn-secondary" data-testid="ck-back-to-cart">View cart</a>
+  </div>
+</div>
+
+<nav data-testid="ck-breadcrumbs" style="display:flex;gap:6px;align-items:center;font-size:.9rem;margin-bottom:18px;color:var(--text-muted)">
+  <a href="/shop">Shop</a><span>/</span>
+  <a href="/shop/cart">Cart</a><span>/</span>
+  <span class="text-brand">Checkout · Step <%= step %></span>
+</nav>
+
+<div class="card mb-3" data-testid="checkout-stepper">
+  <div class="flex-between">
+    <% ['Shipping','Billing','Method','Payment','Review'].forEach((s, i) => {
+      const n = i + 1; %>
+      <div class="flex flex-gap-1" data-testid="step-<%= n %>" style="opacity:<%= n < step ? '1' : (n === step ? '1' : '.4') %>">
+        <span style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:<%= n <= step ? 'var(--brand-600)' : 'var(--gray-300)' %>;color:white;font-weight:700;font-size:.85rem"><%= n < step ? '✓' : n %></span>
+        <span class="fw-600"><%= s %></span>
+      </div>
+      <% if (n < 5) { %><div style="flex:1;height:2px;background:<%= n < step ? 'var(--brand-600)' : 'var(--gray-300)' %>;margin:0 10px"></div><% } %>
+    <% }) %>
+  </div>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 320px; gap: 24px">
+  <form method="post" action="/shop/checkout/<%= step %>" class="card" data-testid="checkout-form" autocomplete="off">
+
+    <% if (step === 1) { %>
+      <h3>Shipping address</h3>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Full name *</label><input class="form-control" name="fullName" required data-testid="ck-name" value="<%= data.fullName || '' %>"></div>
+        <div class="form-group"><label class="form-label">Phone *</label><input class="form-control" name="phone" required data-testid="ck-phone" value="<%= data.phone || '' %>"></div>
+        <div class="form-group" style="grid-column:span 2"><label class="form-label">Address line *</label><input class="form-control" name="address" required data-testid="ck-address" value="<%= data.address || '' %>"></div>
+        <div class="form-group"><label class="form-label">City *</label><input class="form-control" name="city" required data-testid="ck-city" value="<%= data.city || '' %>"></div>
+        <div class="form-group"><label class="form-label">ZIP *</label><input class="form-control" name="zip" required pattern="[A-Za-z0-9\- ]{3,10}" data-testid="ck-zip" value="<%= data.zip || '' %>"></div>
+        <div class="form-group" style="grid-column:span 2"><label class="form-label">Country *</label>
+          <select class="form-control" name="country" data-testid="ck-country">
+            <option>United States</option><option>India</option><option>United Kingdom</option><option>Germany</option>
+          </select>
+        </div>
+      </div>
+    <% } else if (step === 2) { %>
+      <h3>Billing address</h3>
+      <div class="form-check"><input type="checkbox" id="same" name="sameAsShipping" data-testid="ck-same" checked><label for="same">Same as shipping address</label></div>
+      <div id="billing-fields" style="display:none">
+        <div class="grid grid-2 mt-2">
+          <div class="form-group"><label class="form-label">Billing name</label><input class="form-control" name="billingName" data-testid="ck-bname"></div>
+          <div class="form-group"><label class="form-label">Billing address</label><input class="form-control" name="billingAddress" data-testid="ck-baddress"></div>
+        </div>
+      </div>
+      <script>
+        const same = document.getElementById('same'), bf = document.getElementById('billing-fields');
+        same.addEventListener('change', () => bf.style.display = same.checked ? 'none' : 'block');
+      </script>
+    <% } else if (step === 3) { %>
+      <h3>Shipping method</h3>
+      <div class="form-check" style="padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px"><input type="radio" name="shippingMethod" value="standard" id="m-std" checked data-testid="ship-std"><label for="m-std" style="flex:1"><strong>Standard</strong> · 5-7 days · <strong>$9.99</strong></label></div>
+      <div class="form-check" style="padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px"><input type="radio" name="shippingMethod" value="express" id="m-exp" data-testid="ship-exp"><label for="m-exp" style="flex:1"><strong>Express</strong> · 2-3 days · <strong>$19.99</strong></label></div>
+      <div class="form-check" style="padding:14px;border:1px solid var(--border);border-radius:10px"><input type="radio" name="shippingMethod" value="overnight" id="m-ovn" data-testid="ship-ovn"><label for="m-ovn" style="flex:1"><strong>Overnight</strong> · Next day · <strong>$39.99</strong></label></div>
+    <% } else if (step === 4) { %>
+      <h3>Payment</h3>
+      <div class="tab-list" data-tabs>
+        <button type="button" class="tab-item active" data-target="pay-card" data-testid="pay-tab-card">Credit card</button>
+        <button type="button" class="tab-item" data-target="pay-wallet" data-testid="pay-tab-wallet">Wallet</button>
+        <button type="button" class="tab-item" data-target="pay-cod" data-testid="pay-tab-cod">Cash on delivery</button>
+      </div>
+      <div class="tab-pane active" id="pay-card">
+        <input type="hidden" name="paymentMethod" value="card">
+        <div class="form-group"><label class="form-label">Card number *</label><input class="form-control" name="cardNumber" placeholder="4242 4242 4242 4242" data-testid="card-number" required></div>
+        <div class="grid grid-2">
+          <div class="form-group"><label class="form-label">Expiry *</label><input class="form-control" name="cardExpiry" placeholder="MM/YY" data-testid="card-exp" required></div>
+          <div class="form-group"><label class="form-label">CVV *</label><input class="form-control" name="cardCvv" placeholder="123" data-testid="card-cvv" required></div>
+        </div>
+      </div>
+      <div class="tab-pane" id="pay-wallet"><p class="text-muted">Pay using your wallet balance.</p></div>
+      <div class="tab-pane" id="pay-cod"><p class="text-muted">Pay when you receive the order.</p></div>
+    <% } else if (step === 5) { %>
+      <h3>Review your order</h3>
+      <div class="card" style="background:var(--surface-2)">
+        <h4>Shipping to</h4>
+        <p data-testid="review-shipping"><%= data.fullName %><br><%= data.address %>, <%= data.city %>, <%= data.zip %>, <%= data.country %><br>📞 <%= data.phone %></p>
+      </div>
+      <div class="card mt-2" style="background:var(--surface-2)">
+        <h4>Items</h4>
+        <% cart.items.forEach(it => { %>
+          <div class="flex-between" data-testid="review-item-<%= it.productId %>"><span><%= it.name %> × <%= it.quantity %></span><span>$<%= (it.price*it.quantity).toFixed(2) %></span></div>
+        <% }) %>
+      </div>
+      <div class="form-check mt-3"><input type="checkbox" required id="agree" data-testid="ck-agree"><label for="agree">I agree to the <a href="#">terms &amp; conditions</a></label></div>
+    <% } %>
+
+    <div class="flex flex-gap-1 mt-3">
+      <% if (step > 1) { %>
+        <a href="/shop/checkout/<%= step - 1 %>" class="btn btn-secondary" data-testid="ck-back">← Back</a>
+      <% } %>
+      <button class="btn btn-primary" type="submit" data-testid="ck-next"><%= step === 5 ? 'Place order' : 'Continue →' %></button>
+    </div>
+  </form>
+
+  <div class="card" style="height:fit-content">
+    <h3>Summary</h3>
+    <div class="flex-between"><span>Subtotal</span><span>$<%= summary.subtotal.toFixed(2) %></span></div>
+    <% if (summary.discount > 0) { %><div class="flex-between text-success"><span>Discount</span><span>-$<%= summary.discount.toFixed(2) %></span></div><% } %>
+    <div class="flex-between"><span>Shipping</span><span>$<%= summary.shipping.toFixed(2) %></span></div>
+    <div class="flex-between"><span>Tax</span><span>$<%= summary.tax.toFixed(2) %></span></div>
+    <div class="divider"></div>
+    <div class="flex-between" style="font-size:1.15rem;font-weight:800"><span>Total</span><span>$<%= summary.total.toFixed(2) %></span></div>
+  </div>
+</div>

@@ -1,0 +1,314 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">API Reference</div>
+    <h1 data-testid="page-title">API Documentation</h1>
+    <p>Every REST endpoint exposed by the playground — use <a href="https://www.testver.com" target="_blank" rel="noopener" class="text-brand fw-700">Testver</a> to test the API. Try requests live in the embedded Swagger UI below.</p>
+  </div>
+  <div class="flex flex-gap-1">
+    <a class="btn btn-secondary" href="/api-docs/openapi.json" target="_blank" data-testid="view-spec">View OpenAPI JSON</a>
+    <a class="btn btn-primary" href="/api-docs/openapi.json/download" data-testid="download-spec">⬇ Download spec</a>
+  </div>
+</div>
+
+<div class="grid grid-3 mb-3">
+  <div class="card">
+    <h3>1 · Use it in Testver</h3>
+    <p class="text-muted">One-click import:</p>
+    <ol style="padding-left:18px;color:var(--text-muted);font-size:.9rem;line-height:1.7">
+      <li>Click <strong>⬇ Download spec</strong> above</li>
+      <li>In Testver: <code>Import → OpenAPI</code> the downloaded file</li>
+      <li>All endpoints land in a new collection ready to send</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>2 · Use it in code</h3>
+    <p class="text-muted">No SDK needed — plain HTTP works:</p>
+<pre class="text-mono" style="background:var(--surface-2);padding:12px;border-radius:8px;font-size:.78rem;border:1px solid var(--border);overflow-x:auto;margin:0">// Node / fetch
+const r = await fetch(
+  '<%= baseUrl %>/api/products');
+const data = await r.json();</pre>
+  </div>
+  <div class="card">
+    <h3>3 · Reset state between tests</h3>
+    <p class="text-muted">Always start fresh:</p>
+<pre class="text-mono" style="background:var(--surface-2);padding:12px;border-radius:8px;font-size:.78rem;border:1px solid var(--border);overflow-x:auto;margin:0">curl -X POST \
+  <%= baseUrl %>/api/reset \
+  -H "Content-Type: application/json" \
+  -d '{"size":"medium"}'</pre>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="flex-between mb-2">
+    <h3>Quick reference</h3>
+    <span class="text-muted">Base URL: <code data-testid="base-url"><%= baseUrl %></code> · <span class="text-soft">click any row to see request/response details</span></span>
+  </div>
+  <div class="table-wrap">
+    <table class="table compact" data-testid="endpoints-table">
+      <thead>
+        <tr><th style="width:40px"></th><th style="width:90px">Method</th><th>Endpoint</th><th>Description</th><th>Tag</th></tr>
+      </thead>
+      <tbody>
+        <%
+        // [method, path, description, tag, details]
+        // details = { params: [{name,in,required,desc}], body: {...}, response: {...} } (any optional)
+        const endpoints = [
+          ['GET', '/api/health', 'Health check', 'Health & State',
+            { response: { ok: true, time: '2025-01-01T00:00:00.000Z' } }],
+          ['POST', '/api/reset', 'Reset & reseed (small/medium/large)', 'Health & State',
+            { body: { size: 'medium' }, bodyNote: '`size` is one of `small`, `medium`, `large`. Defaults to `medium`.',
+              response: { ok: true, message: 'State reset', size: 'medium' } }],
+          ['GET', '/api/users', 'List all users', 'Users',
+            { response: [{ id: 1, username: 'admin', email: 'admin@testverqa.io', role: 'admin', status: 'active' }] }],
+          ['GET', '/api/users/:id', 'Get user by id', 'Users',
+            { params: [{ name: 'id', in: 'path', required: true, desc: 'User id' }],
+              response: { id: 1, username: 'admin', email: 'admin@testverqa.io', role: 'admin', status: 'active' } }],
+          ['GET', '/api/products', 'List products (first 50)', 'Products',
+            { response: [{ id: 1, name: 'Incredible Wooden Ball', sku: 'SKU-00001', price: 1978, categoryName: 'Clothing', stock: 175, rating: 2.2 }] }],
+          ['GET', '/api/products/:id', 'Get product by id', 'Products',
+            { params: [{ name: 'id', in: 'path', required: true, desc: 'Product id' }],
+              response: { id: 1, name: 'Incredible Wooden Ball', sku: 'SKU-00001', price: 1978 } }],
+          ['GET', '/api/orders', 'List orders (first 50)', 'Orders',
+            { response: [{ id: 1, orderNumber: 'ORD-000001', userName: 'Alice Johnson', total: 234.56, status: 'shipped' }] }],
+          ['GET', '/api/categories', 'List product categories', 'Categories',
+            { response: [{ id: 1, name: 'Electronics', parentId: null, icon: 'laptop' }] }],
+          ['GET', '/api/notifications', 'List notifications', 'Notifications',
+            { response: [{ id: 1, type: 'success', title: 'Order placed', message: 'Your order has shipped.', read: false }] }],
+
+          ['GET', '/ajax/get', 'Plain GET', 'AJAX',
+            { response: { method: 'GET', when: '2025-01-01T00:00:00.000Z', random: 742 } }],
+          ['POST', '/ajax/post', 'POST that echoes the body', 'AJAX',
+            { body: { from: 'my-test', anything: 42 }, bodyNote: 'Any JSON object — it is echoed back inside `received`.',
+              response: { method: 'POST', received: { from: 'my-test', anything: 42 } } }],
+          ['PUT', '/ajax/put', 'PUT that echoes the body', 'AJAX',
+            { body: { update: 'value' }, bodyNote: 'Any JSON object — echoed back inside `received`.',
+              response: { method: 'PUT', received: { update: 'value' } } }],
+          ['DELETE', '/ajax/delete', 'DELETE', 'AJAX',
+            { response: { method: 'DELETE', when: '2025-01-01T00:00:00.000Z' } }],
+          ['GET', '/ajax/slow', '4-second delayed response', 'AJAX',
+            { response: { ok: true, after: '4 seconds' } }],
+          ['GET', '/ajax/fail/:code', 'Forced HTTP error (400/401/404/500/503)', 'AJAX',
+            { params: [{ name: 'code', in: 'path', required: true, desc: 'Status code to return (e.g. `500`)' }],
+              response: { error: 'Forced HTTP 500' } }],
+          ['GET', '/ajax/sse', 'Server-Sent Events stream', 'AJAX',
+            { response: 'text/event-stream — emits `data: {tick, time}` every second for 20 ticks.' }],
+
+          ['GET', '/tables/data', 'Server-side paginated data', 'Tables',
+            { params: [
+                { name: 'page',     in: 'query', required: false, desc: 'Page number (default 1)' },
+                { name: 'limit',    in: 'query', required: false, desc: 'Rows per page (default 10)' },
+                { name: 'sort',     in: 'query', required: false, desc: 'Sort column: id, name, sku, price, stock, rating' },
+                { name: 'dir',      in: 'query', required: false, desc: '`asc` or `desc`' },
+                { name: 'search',   in: 'query', required: false, desc: 'Search by name or SKU' },
+                { name: 'category', in: 'query', required: false, desc: 'Filter by category name' }
+              ],
+              response: { rows: [], total: 500, page: 1, limit: 10, totalPages: 50, categories: ['Books','Clothing','Electronics'] } }],
+          ['PUT', '/tables/data/:id', 'Update product row', 'Tables',
+            { params: [{ name: 'id', in: 'path', required: true, desc: 'Product id' }],
+              body: { name: 'Updated name', price: 99.99, stock: 50 },
+              bodyNote: 'Any subset of product fields — they are merged into the existing row.',
+              response: { ok: true, product: { id: 1, name: 'Updated name', price: 99.99, stock: 50 } } }],
+          ['DELETE', '/tables/data/:id', 'Delete product row', 'Tables',
+            { params: [{ name: 'id', in: 'path', required: true, desc: 'Product id' }],
+              response: { ok: true } }],
+
+          ['GET', '/forms/cascade', 'Cascading dropdown data', 'Forms',
+            { params: [
+                { name: 'country', in: 'query', required: false, desc: 'Country name. With no params: list of countries. With country: list of states. With country+state: list of cities.' },
+                { name: 'state',   in: 'query', required: false, desc: 'State name (requires country)' }
+              ],
+              response: ['Karnataka','Maharashtra','Delhi'] }],
+
+          ['POST', '/files/upload', 'Upload file(s) — multipart/form-data', 'Files',
+            { bodyNote: 'multipart/form-data with one or more files in the `files` field. Max 10 files, 5 MB each.',
+              response: { ok: true, uploaded: [{ id: 1, originalName: 'photo.jpg', size: 12345, mime: 'image/jpeg', path: '/uploads/abc123', uploadedAt: '2025-01-01T00:00:00.000Z' }] } }],
+          ['DELETE', '/files/upload/:id', 'Delete an uploaded file', 'Files',
+            { params: [{ name: 'id', in: 'path', required: true, desc: 'Upload id' }],
+              response: { ok: true } }],
+          ['GET', '/files/download/:type', 'Download sample csv / json / txt / html', 'Files',
+            { params: [{ name: 'type', in: 'path', required: true, desc: 'One of: `csv`, `json`, `txt`, `html`' }],
+              response: 'Binary file with `Content-Disposition: attachment`.' }],
+
+          ['POST', '/shop/cart/add', 'Add item to cart', 'Shop',
+            { body: { productId: 1, quantity: 2 },
+              bodyNote: '`productId` (required) — id of the product. `quantity` (optional, default 1).',
+              response: { ok: true, cart: { subtotal: 3956, discount: 0, shipping: 9.99, tax: 316.48, total: 4282.47, count: 2 } } }],
+          ['POST', '/shop/cart/update', 'Update item quantity', 'Shop',
+            { body: { productId: 1, quantity: 5 },
+              bodyNote: 'Both fields required. `quantity` is clamped to a minimum of 1.',
+              response: { ok: true, cart: { subtotal: 9890, discount: 0, shipping: 9.99, tax: 791.20, total: 10691.19, count: 5 } } }],
+          ['POST', '/shop/cart/remove', 'Remove item from cart', 'Shop',
+            { body: { productId: 1 },
+              bodyNote: '`productId` is required.',
+              response: { ok: true, cart: { subtotal: 0, discount: 0, shipping: 0, tax: 0, total: 0, count: 0 } } }],
+          ['POST', '/shop/cart/coupon', 'Apply coupon (SAVE10, WELCOME20, EXPIRED, MAXEDOUT)', 'Shop',
+            { body: { code: 'SAVE10' },
+              bodyNote: 'Try `SAVE10` (10% off), `WELCOME20` (20% off), `EXPIRED` (returns 400), `MAXEDOUT` (returns 400).',
+              response: { ok: true, code: 'SAVE10', discountPct: 10, cart: { subtotal: 100, discount: 10, total: 100 } } }]
+        ];
+        %>
+        <% endpoints.forEach(([m, p, d, t, details], idx) => {
+          const tid = m.toLowerCase() + '-' + p.replace(/[^a-z0-9]/gi,'-').toLowerCase();
+          const hasDetails = !!(details && (details.body || details.params || details.response));
+        %>
+          <tr class="ep-row <%= hasDetails ? 'has-details' : '' %>" data-row="<%= idx %>" data-testid="ep-<%= tid %>">
+            <td><span class="ep-chev <%= hasDetails ? '' : 'invisible' %>" aria-hidden="true">▸</span></td>
+            <td><span class="method-tag method-<%= m.toLowerCase() %>"><%= m %></span></td>
+            <td><code><%= p %></code></td>
+            <td><%= d %></td>
+            <td><span class="chip"><%= t %></span></td>
+          </tr>
+          <% if (hasDetails) { %>
+          <tr class="ep-detail" data-detail="<%= idx %>" data-testid="ep-detail-<%= tid %>" hidden>
+            <td colspan="5" style="padding:0;background:var(--surface-2)">
+              <div class="ep-detail-inner">
+                <% if (details.params && details.params.length) { %>
+                  <div class="ep-section">
+                    <div class="ep-section-title">Parameters</div>
+                    <table class="ep-params-table">
+                      <thead><tr><th>Name</th><th>In</th><th>Required</th><th>Description</th></tr></thead>
+                      <tbody>
+                        <% details.params.forEach(pp => { %>
+                          <tr>
+                            <td><code><%= pp.name %></code></td>
+                            <td><span class="chip"><%= pp.in %></span></td>
+                            <td><%- pp.required ? '<span class="badge badge-danger">required</span>' : '<span class="badge">optional</span>' %></td>
+                            <td><%- pp.desc.replace(/`([^`]+)`/g,'<code>$1</code>') %></td>
+                          </tr>
+                        <% }) %>
+                      </tbody>
+                    </table>
+                  </div>
+                <% } %>
+                <% if (details.body) { %>
+                  <div class="ep-section">
+                    <div class="ep-section-title">Request body <span class="text-soft">(application/json)</span></div>
+                    <% if (details.bodyNote) { %><p class="ep-note"><%- details.bodyNote.replace(/`([^`]+)`/g,'<code>$1</code>') %></p><% } %>
+                    <pre class="ep-code"><%= JSON.stringify(details.body, null, 2) %></pre>
+                  </div>
+                <% } else if (details.bodyNote) { %>
+                  <div class="ep-section">
+                    <div class="ep-section-title">Request body</div>
+                    <p class="ep-note"><%- details.bodyNote.replace(/`([^`]+)`/g,'<code>$1</code>') %></p>
+                  </div>
+                <% } %>
+                <% if (details.response !== undefined) { %>
+                  <div class="ep-section">
+                    <div class="ep-section-title">Response (200)</div>
+                    <% if (typeof details.response === 'string') { %>
+                      <p class="ep-note"><%- details.response.replace(/`([^`]+)`/g,'<code>$1</code>') %></p>
+                    <% } else { %>
+                      <pre class="ep-code"><%= JSON.stringify(details.response, null, 2) %></pre>
+                    <% } %>
+                  </div>
+                <% } %>
+                <div class="ep-section">
+                  <div class="ep-section-title">Try with curl</div>
+                  <pre class="ep-code">curl -X <%= m %> '<%= baseUrl %><%= p.replace(/:(\w+)/g, '1') %>'<% if (details.body) { %> \
+  -H 'Content-Type: application/json' \
+  -d '<%= JSON.stringify(details.body) %>'<% } %></pre>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <% } %>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="flex-between mb-2">
+    <h3>Try it live — Swagger UI</h3>
+    <span class="text-muted" style="font-size:.85rem">All requests hit the running server. Use <strong>Reset</strong> first if you want a clean state.</span>
+  </div>
+  <div id="swagger-ui" data-testid="swagger-ui"></div>
+</div>
+
+<style>
+  .method-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: .72rem;
+    font-weight: 700;
+    color: white;
+    min-width: 60px;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .method-get    { background: #10b981; }
+  .method-post   { background: #3b82f6; }
+  .method-put    { background: #f59e0b; }
+  .method-delete { background: #ef4444; }
+
+  /* Expandable rows */
+  .ep-row.has-details { cursor: pointer; }
+  .ep-row.has-details:hover { background: var(--gray-50); }
+  [data-theme="dark"] .ep-row.has-details:hover { background: rgba(99,102,241,.06); }
+  .ep-chev {
+    display: inline-block;
+    color: var(--text-soft);
+    font-size: .85rem;
+    transition: transform .2s;
+  }
+  .ep-chev.invisible { visibility: hidden; }
+  .ep-row.open .ep-chev { transform: rotate(90deg); color: var(--brand-600); }
+  .ep-detail-inner {
+    padding: 18px 22px 22px;
+    display: grid;
+    gap: 14px;
+  }
+  .ep-section { background: var(--surface); padding: 14px 16px; border-radius: 10px; border: 1px solid var(--border); }
+  .ep-section-title { font-weight: 700; font-size: .82rem; color: var(--text); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; }
+  .ep-section-title .text-soft { font-weight: 500; text-transform: none; letter-spacing: 0; font-size: .8rem; }
+  .ep-note { color: var(--text-muted); margin: 0 0 10px; font-size: .88rem; }
+  .ep-code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    line-height: 1.55;
+    color: var(--text);
+    overflow-x: auto;
+    margin: 0;
+    white-space: pre;
+  }
+  .ep-params-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .ep-params-table th, .ep-params-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  .ep-params-table th { color: var(--text-muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+  .ep-params-table tbody tr:last-child td { border-bottom: none; }
+
+  /* Swagger UI is intentionally left untouched — pure default styling. */
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui.css">
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui-bundle.js"></script>
+<script>
+  // Toggle endpoint detail rows
+  document.querySelectorAll('.ep-row.has-details').forEach(row => {
+    row.addEventListener('click', () => {
+      const idx = row.dataset.row;
+      const det = document.querySelector(`.ep-detail[data-detail="${idx}"]`);
+      if (!det) return;
+      const open = !det.hasAttribute('hidden');
+      if (open) { det.setAttribute('hidden', ''); row.classList.remove('open'); }
+      else { det.removeAttribute('hidden'); row.classList.add('open'); }
+    });
+  });
+
+  window.onload = function () {
+    SwaggerUIBundle({
+      url: '/api-docs/openapi.json',
+      dom_id: '#swagger-ui',
+      deepLinking: true,
+      docExpansion: 'list',
+      defaultModelsExpandDepth: -1,
+      tryItOutEnabled: true,
+      persistAuthorization: true
+    });
+  };
+</script>

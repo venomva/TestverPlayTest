@@ -1,0 +1,121 @@
+<div class="hero-card mb-4" data-testid="hero">
+  <div class="flex-between">
+    <div>
+      <div class="eyebrow" style="color:rgba(255,255,255,.85)">21 modules · 200+ scenarios</div>
+      <h1 data-testid="page-title">A complete playground for test automation</h1>
+      <p>Exercise every tricky pattern an automation tool needs to handle — forms, tables, dynamic waits, AJAX, real-time, file uploads, drag &amp; drop, iframes, shadow DOM, end-to-end flows and more.</p>
+      <div class="flex flex-gap-1 mt-3">
+        <a href="/forms" class="btn btn-secondary" data-testid="cta-start">Start with Forms →</a>
+        <a href="/shop" class="btn" style="background:rgba(255,255,255,.16);color:white;backdrop-filter:blur(6px)" data-testid="cta-shop">Try the E-commerce flow</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-4 mb-4">
+  <div class="stat-card brand">
+    <div class="label">Modules</div>
+    <div class="value">21</div>
+    <span class="delta up">All active</span>
+    <div class="icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+  </div>
+  <div class="stat-card mint">
+    <div class="label">Test scenarios</div>
+    <div class="value">200+</div>
+    <span class="delta up">Simple → Complex</span>
+    <div class="icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+  </div>
+  <div class="stat-card cool">
+    <div class="label">REST endpoints</div>
+    <div class="value">40+</div>
+    <span class="delta up">Mock-friendly</span>
+    <div class="icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 00-2 2v14a2 2 0 002 2h3M16 3h3a2 2 0 012 2v14a2 2 0 01-2 2h-3M12 8v8M9 12h6"/></svg></div>
+  </div>
+  <div class="stat-card warm">
+    <div class="label">Storage</div>
+    <div class="value">In-mem</div>
+    <span class="delta up">Zero setup</span>
+    <div class="icon-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0018 0V5"/><path d="M3 12a9 3 0 0018 0"/></svg></div>
+  </div>
+</div>
+
+<div class="flex-between mb-2">
+  <h2>Browse modules</h2>
+  <span class="text-muted text-mono" style="font-size:.82rem">Press <span class="kbd">Ctrl</span> + <span class="kbd">K</span> to search</span>
+</div>
+
+<div class="grid grid-3" id="module-grid">
+  <% const tiles = [
+    { href:'/auth/login',  title:'Authentication',   desc:'Login, signup, forgot password, 2FA, role-based access.', tag:'medium' },
+    { href:'/forms',       title:'Form Elements',    desc:'Every input type, validation, dependent dropdowns, dynamic rows.', tag:'medium' },
+    { href:'/elements',    title:'Buttons & Actions',desc:'Single, double, right-click, hover, long-press, loading states.', tag:'simple' },
+    { href:'/tables',      title:'Tables & Grids',   desc:'Sort, filter, paginate, edit inline, expand rows, virtual scroll.', tag:'complex' },
+    { href:'/widgets',     title:'Tabs & Accordions',desc:'Tabs (lazy), accordions, mega menus, breadcrumbs.', tag:'simple' },
+    { href:'/dynamic',     title:'Loaders & Waits',  desc:'Spinners, skeletons, lazy elements, progress bars, infinite scroll.', tag:'medium' },
+    { href:'/ajax',        title:'AJAX & API',       desc:'GET/POST/PUT/DELETE, slow APIs, errors, race conditions, SSE.', tag:'medium' },
+    { href:'/realtime',    title:'Real-time / WebSocket', desc:'Live chat, sync counters, notifications via Socket.IO.', tag:'complex' },
+    { href:'/files',       title:'File Operations',  desc:'Upload (single, multi, drag-drop), progress, download a variety of formats.', tag:'medium' },
+    { href:'/dialogs',     title:'Modals & Toasts',  desc:'JS alert/confirm/prompt, modals, nested modals, toasts, banners.', tag:'medium' },
+    { href:'/frames',      title:'iFrames & Windows',desc:'Same-origin, nested, sandboxed iframes; new tabs and popups.', tag:'medium' },
+    { href:'/dragdrop',    title:'Drag & Drop',      desc:'Sortable lists, kanban boards, drag-zone uploads, resizable panes.', tag:'complex' },
+    { href:'/shadow',      title:'Shadow DOM',       desc:'Open and closed shadow roots, slotted content, nested shadows.', tag:'complex' },
+    { href:'/canvas',      title:'Canvas & SVG',     desc:'Drawing pad, signature pad, interactive SVG, charts.', tag:'medium' },
+    { href:'/shop',        title:'E-commerce Flow',  desc:'Full path: catalog → product → cart → multi-step checkout → order.', tag:'complex' },
+    { href:'/admin',       title:'Admin Dashboard',  desc:'KPIs, charts, recent activity, CRUD for users & products.', tag:'complex' },
+    { href:'/locators',    title:'Locator Challenges',desc:'Stable, dynamic, duplicate IDs, deep DOM, identical siblings.', tag:'medium' },
+    { href:'/edge',        title:'Edge Cases',       desc:'Stale elements, fixed-header overlap, z-index intercepts, autofocus.', tag:'complex' },
+    { href:'/i18n',        title:'i18n & RTL',       desc:'Language switcher, RTL layout, locale formatting, special characters.', tag:'medium' },
+    { href:'/a11y',        title:'Accessibility',    desc:'ARIA roles, keyboard navigation, screen reader-only text.', tag:'medium' },
+    { href:'/api-docs',    title:'API Docs',         desc:'Full REST reference + live Swagger UI. Import the OpenAPI spec into Postman.', tag:'simple' },
+    { href:'/debug/state', title:'State Inspector',  desc:'Inspect & manage in-memory state. Reset, snapshot, restore.', tag:'simple' }
+  ]; %>
+  <% tiles.forEach(t => { %>
+    <a href="<%= t.href %>" class="module-tile" data-testid="tile-<%= t.title.toLowerCase().replace(/[^a-z0-9]+/g,'-') %>">
+      <span class="badge-tag <%= t.tag %>"><%= t.tag %></span>
+      <div class="tile-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <h3><%= t.title %></h3>
+      <p><%= t.desc %></p>
+      <span class="tile-foot">Open module
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </span>
+    </a>
+  <% }) %>
+</div>
+
+<div class="card mt-4">
+  <h3 class="mb-2">Test credentials</h3>
+  <p class="text-muted">Use these accounts directly. State resets via the ↻ icon in the header or <code>POST /api/reset</code>.</p>
+  <div class="grid grid-3 mt-2">
+    <div class="card" style="background:var(--surface-2)">
+      <div class="badge badge-brand">admin</div>
+      <h4 class="mt-1 mb-0">admin / admin123</h4>
+      <p class="text-muted mb-0" style="font-size:.85rem">admin@testverqa.io</p>
+    </div>
+    <div class="card" style="background:var(--surface-2)">
+      <div class="badge badge-info">user</div>
+      <h4 class="mt-1 mb-0">tester / test123</h4>
+      <p class="text-muted mb-0" style="font-size:.85rem">tester@testverqa.io</p>
+    </div>
+    <div class="card" style="background:var(--surface-2)">
+      <div class="badge badge-warning">manager</div>
+      <h4 class="mt-1 mb-0">manager / manager123</h4>
+      <p class="text-muted mb-0" style="font-size:.85rem">manager@testverqa.io</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Live module filter from header search
+  const search = document.getElementById('global-search');
+  const grid = document.getElementById('module-grid');
+  if (search && grid) {
+    search.addEventListener('input', () => {
+      const q = search.value.toLowerCase();
+      grid.querySelectorAll('.module-tile').forEach(t => {
+        t.style.display = t.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+</script>

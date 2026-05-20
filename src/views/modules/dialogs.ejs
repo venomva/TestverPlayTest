@@ -1,0 +1,159 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module J</div>
+    <h1 data-testid="page-title">Modals, Alerts &amp; Toasts</h1>
+    <p>Native browser dialogs, custom modals, nested modals, toast notifications, sticky banners, cookie consents.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Native browser dialogs</h3>
+    <p class="text-muted">Tested via your tool's dialog handler (e.g. Playwright's <code>page.on('dialog')</code>).</p>
+    <div class="flex flex-gap-1 flex-wrap">
+      <button class="btn btn-secondary" id="alert-btn" data-testid="alert-btn">window.alert()</button>
+      <button class="btn btn-secondary" id="confirm-btn" data-testid="confirm-btn">window.confirm()</button>
+      <button class="btn btn-secondary" id="prompt-btn" data-testid="prompt-btn">window.prompt()</button>
+    </div>
+    <div class="alert alert-info mt-2" id="dialog-result" data-testid="dialog-result">No dialog interaction yet.</div>
+  </div>
+
+  <div class="card">
+    <h3>Custom modal</h3>
+    <button class="btn btn-primary" data-modal-open="modal-1" data-testid="open-modal-1">Open modal</button>
+    <button class="btn btn-secondary" data-modal-open="modal-form" data-testid="open-modal-form">Open form modal</button>
+    <button class="btn btn-warning" data-modal-open="modal-confirm" data-testid="open-modal-confirm">Confirm action</button>
+  </div>
+
+  <div class="card">
+    <h3>Toast notifications</h3>
+    <div class="flex flex-gap-1 flex-wrap">
+      <button class="btn btn-info" onclick="toast('Info notification', 'info')" data-testid="toast-info">Info</button>
+      <button class="btn btn-success" onclick="toast('Success! Operation completed.', 'success')" data-testid="toast-success">Success</button>
+      <button class="btn btn-warning" onclick="toast('Heads up — check this.', 'warning')" data-testid="toast-warning">Warning</button>
+      <button class="btn btn-danger" onclick="toast('Something went wrong.', 'error')" data-testid="toast-error">Error</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sticky banner</h3>
+    <button class="btn btn-primary" id="show-banner" data-testid="show-banner">Show announcement banner</button>
+  </div>
+
+  <div class="card">
+    <h3>Cookie consent</h3>
+    <button class="btn btn-primary" id="show-cookie" data-testid="show-cookie">Show cookie banner</button>
+  </div>
+
+  <div class="card">
+    <h3>Confirmation before delete</h3>
+    <p class="text-muted" id="del-target" data-testid="del-target">Item: Resource A</p>
+    <button class="btn btn-danger" data-modal-open="modal-confirm-del" data-testid="open-confirm-del">Delete resource</button>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-backdrop" id="modal-1" data-testid="modal-1">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="card-title">Welcome to TestverQA</h3>
+      <button class="icon-btn" data-modal-close data-testid="modal-1-close">×</button>
+    </div>
+    <div class="modal-body">
+      <p>This is a basic custom modal. It's NOT a native browser dialog — it's a styled DOM overlay.</p>
+      <p class="text-muted">Try opening another modal on top:</p>
+      <button class="btn btn-secondary" data-modal-open="modal-nested" data-testid="modal-1-open-nested">Open nested modal</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close data-testid="modal-1-cancel">Cancel</button>
+      <button class="btn btn-primary" data-modal-close data-testid="modal-1-ok">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-nested" data-testid="modal-nested">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="card-title">Nested modal</h3>
+      <button class="icon-btn" data-modal-close>×</button>
+    </div>
+    <div class="modal-body">
+      <p>This modal opened on top of another. Tests stacking and z-index handling.</p>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" data-modal-close data-testid="modal-nested-close">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-form" data-testid="modal-form">
+  <div class="modal">
+    <div class="modal-header"><h3 class="card-title">Quick contact form</h3><button class="icon-btn" data-modal-close>×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-control" data-testid="modal-form-name"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" data-testid="modal-form-email"></div>
+      <div class="form-group"><label class="form-label">Message</label><textarea class="form-control" data-testid="modal-form-msg"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close data-testid="modal-form-cancel">Cancel</button>
+      <button class="btn btn-primary" data-modal-close onclick="toast('Message sent ✓','success')" data-testid="modal-form-send">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-confirm" data-testid="modal-confirm">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><h3 class="card-title">Are you sure?</h3></div>
+    <div class="modal-body"><p>This action cannot be undone.</p></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close data-testid="modal-confirm-no">No, keep it</button>
+      <button class="btn btn-danger" data-modal-close onclick="toast('Confirmed','success')" data-testid="modal-confirm-yes">Yes, proceed</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-confirm-del" data-testid="modal-confirm-del">
+  <div class="modal" style="width:420px">
+    <div class="modal-header"><h3 class="card-title text-danger">Delete Resource A?</h3></div>
+    <div class="modal-body">
+      <p>This will permanently remove <strong>Resource A</strong>. Type <code>DELETE</code> to confirm.</p>
+      <input class="form-control" id="del-confirm-text" data-testid="del-confirm-text" placeholder="DELETE">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-modal-close data-testid="del-cancel">Cancel</button>
+      <button class="btn btn-danger" id="del-go" data-testid="del-go" disabled>Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sticky banner template -->
+<div id="banner" data-testid="banner" style="display:none;position:fixed;top:0;left:0;right:0;background:var(--gradient-brand);color:white;padding:14px;text-align:center;z-index:1200;font-weight:600;box-shadow:var(--shadow-lg)">
+  📢 New version available! <a href="#" style="color:white;text-decoration:underline">Refresh</a>
+  <button class="icon-btn" id="banner-close" data-testid="banner-close" style="position:absolute;right:16px;top:7px;color:white;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.15)">×</button>
+</div>
+
+<!-- Cookie consent -->
+<div id="cookie" data-testid="cookie" style="display:none;position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-xl);padding:20px;max-width:380px;z-index:1200">
+  <h4 class="mb-1">🍪 We use cookies</h4>
+  <p class="text-muted mb-2" style="font-size:.88rem">We use cookies to improve your experience. By continuing you agree to our cookie policy.</p>
+  <div class="flex flex-gap-1">
+    <button class="btn btn-primary btn-sm" id="cookie-accept" data-testid="cookie-accept">Accept all</button>
+    <button class="btn btn-secondary btn-sm" id="cookie-reject" data-testid="cookie-reject">Reject</button>
+  </div>
+</div>
+
+<script>
+const dr = document.getElementById('dialog-result');
+document.getElementById('alert-btn').addEventListener('click', () => { alert('This is a native alert!'); dr.textContent = 'Alert dismissed.'; });
+document.getElementById('confirm-btn').addEventListener('click', () => { const r = confirm('Proceed?'); dr.textContent = 'Confirm result: ' + r; });
+document.getElementById('prompt-btn').addEventListener('click', () => { const r = prompt('Your favorite color:', 'blue'); dr.textContent = 'Prompt input: ' + r; });
+
+document.getElementById('show-banner').addEventListener('click', () => document.getElementById('banner').style.display = 'block');
+document.getElementById('banner-close').addEventListener('click', () => document.getElementById('banner').style.display = 'none');
+document.getElementById('show-cookie').addEventListener('click', () => document.getElementById('cookie').style.display = 'block');
+document.getElementById('cookie-accept').addEventListener('click', () => { document.getElementById('cookie').style.display = 'none'; toast('Cookies accepted','success'); });
+document.getElementById('cookie-reject').addEventListener('click', () => { document.getElementById('cookie').style.display = 'none'; toast('Cookies rejected','warning'); });
+
+const dt = document.getElementById('del-confirm-text');
+const dg = document.getElementById('del-go');
+dt?.addEventListener('input', () => dg.disabled = dt.value !== 'DELETE');
+dg?.addEventListener('click', () => { document.getElementById('modal-confirm-del').classList.remove('show'); toast('Resource A deleted','success'); dt.value=''; dg.disabled = true; });
+</script>

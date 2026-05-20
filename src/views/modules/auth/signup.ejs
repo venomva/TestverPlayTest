@@ -1,0 +1,77 @@
+<div class="auth-wrap">
+  <div class="auth-side">
+    <div>
+      <h2>Join the playground.</h2>
+      <p>Create an account to test signup flows with validation, password strength, terms acceptance, and email duplication.</p>
+    </div>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <a href="/" class="app-brand lg mb-3" aria-label="Testver home">
+        <span class="logo">
+          <img src="/static/img/logo.svg" alt="Testver" class="logo-light">
+          <img src="/static/img/dark-logo.svg" alt="Testver" class="logo-dark">
+        </span>
+        <span class="brand-text" data-testid="brand-text">Testver</span>
+      </a>
+      <h1 data-testid="page-title">Create account</h1>
+      <p class="text-muted mb-3">All fields are validated client-side and server-side.</p>
+
+      <form method="post" action="/auth/signup" data-testid="signup-form" autocomplete="off" novalidate>
+        <% const e = (typeof errors !== 'undefined' ? errors : {}); const b = (typeof body !== 'undefined' ? body : {}); %>
+        <div class="form-group">
+          <label class="form-label" for="fullName">Full name</label>
+          <input type="text" name="fullName" id="fullName" class="form-control" value="<%= b.fullName || '' %>" data-testid="fullname-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="username">Username <span class="required">*</span></label>
+          <input type="text" name="username" id="username" class="form-control <%= e.username ? 'is-invalid' : '' %>" value="<%= b.username || '' %>" data-testid="username-input">
+          <% if (e.username) { %><span class="form-error" data-testid="error-username"><%= e.username %></span><% } %>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email <span class="required">*</span></label>
+          <input type="email" name="email" id="email" class="form-control <%= e.email ? 'is-invalid' : '' %>" value="<%= b.email || '' %>" data-testid="email-input">
+          <% if (e.email) { %><span class="form-error" data-testid="error-email"><%= e.email %></span><% } %>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="required">*</span></label>
+          <input type="password" name="password" id="password" class="form-control <%= e.password ? 'is-invalid' : '' %>" data-testid="password-input">
+          <div class="progress mt-1" style="height:4px"><div class="progress-bar" id="strength-bar" data-testid="strength-bar"></div></div>
+          <span class="form-text" id="strength-label" data-testid="strength-label">Strength: —</span>
+          <% if (e.password) { %><span class="form-error" data-testid="error-password"><%= e.password %></span><% } %>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm password <span class="required">*</span></label>
+          <input type="password" name="confirmPassword" id="confirmPassword" class="form-control <%= e.confirmPassword ? 'is-invalid' : '' %>" data-testid="confirm-input">
+          <% if (e.confirmPassword) { %><span class="form-error" data-testid="error-confirm"><%= e.confirmPassword %></span><% } %>
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" name="agree" id="agree" data-testid="agree-checkbox">
+          <label for="agree">I accept the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+        <% if (e.agree) { %><span class="form-error" data-testid="error-agree"><%= e.agree %></span><% } %>
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit" data-testid="signup-submit">Create account</button>
+      </form>
+
+      <p class="text-muted mt-3 text-center">Already a member? <a href="/auth/login" data-testid="login-link">Sign in</a></p>
+    </div>
+  </div>
+</div>
+<script>
+  const pw = document.getElementById('password');
+  const bar = document.getElementById('strength-bar');
+  const lab = document.getElementById('strength-label');
+  pw && pw.addEventListener('input', () => {
+    let s = 0;
+    if (pw.value.length >= 8) s++;
+    if (/[A-Z]/.test(pw.value)) s++;
+    if (/[0-9]/.test(pw.value)) s++;
+    if (/[^a-zA-Z0-9]/.test(pw.value)) s++;
+    const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+    const colors = ['#ef4444','#f59e0b','#10b981','#06b6d4'];
+    bar.style.width = (25 * s) + '%';
+    bar.style.background = colors[Math.max(0,s-1)] || '#e2e8f0';
+    lab.textContent = 'Strength: ' + (labels[s-1] || '—');
+  });
+</script>

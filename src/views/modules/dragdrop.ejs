@@ -1,0 +1,98 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module L</div>
+    <h1 data-testid="page-title">Drag &amp; Drop</h1>
+    <p>HTML5 drag-and-drop. Sortable list, kanban board between columns, file drag zone (see Files module).</p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <h3>Sortable list</h3>
+  <p class="text-muted">Drag items by their handle to reorder.</p>
+  <ul id="sortable" data-testid="sortable" style="list-style:none;padding:0;margin:0">
+    <% ['First item','Second item','Third item','Fourth item','Fifth item'].forEach((t,i)=>{ %>
+      <li class="card mb-1" draggable="true" data-testid="sort-item-<%= i+1 %>" style="display:flex;align-items:center;gap:12px;cursor:grab;user-select:none">
+        <span style="color:var(--text-soft);font-size:1.2rem">≡</span>
+        <span><%= t %></span>
+      </li>
+    <% }) %>
+  </ul>
+</div>
+
+<h3>Kanban board</h3>
+<p class="text-muted">Drag cards across columns. State is local to this page.</p>
+<div class="grid grid-4" id="kanban">
+  <% ['todo','in-progress','review','done'].forEach(col => { %>
+    <div class="card kanban-col" data-col="<%= col %>" data-testid="kanban-col-<%= col %>" style="background:var(--surface-2);min-height:380px">
+      <h4 style="text-transform:capitalize"><%= col.replace('-',' ') %></h4>
+      <div class="kanban-list" data-list="<%= col %>" style="min-height:340px">
+        <% tasks.filter(t=>t.status===col).forEach(t => { %>
+          <div class="card task-card" draggable="true" data-task-id="<%= t.id %>" data-testid="task-<%= t.id %>" style="margin-bottom:8px;cursor:grab;border-left:3px solid <%= t.priority==='critical'?'#ef4444':t.priority==='high'?'#f59e0b':t.priority==='medium'?'#3b82f6':'#10b981' %>">
+            <div class="text-muted" style="font-size:.7rem;font-weight:700;text-transform:uppercase"><%= t.priority %></div>
+            <div style="font-weight:600;font-size:.9rem"><%= t.title %></div>
+            <div class="chip mt-1" style="font-size:.7rem"><%= t.assignee %></div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="card mt-3">
+  <h3>Resizable splitter</h3>
+  <p class="text-muted">Drag the gripper between the two panels.</p>
+  <div id="splitter" data-testid="splitter" style="display:flex;height:200px;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+    <div id="left-pane" data-testid="splitter-left" style="background:var(--brand-50);padding:18px;width:50%;color:var(--brand-800)">Left pane (drag the divider →)</div>
+    <div id="divider" data-testid="splitter-divider" style="width:6px;background:var(--brand-300);cursor:col-resize"></div>
+    <div id="right-pane" data-testid="splitter-right" style="flex:1;padding:18px;background:var(--surface-2)">Right pane</div>
+  </div>
+</div>
+
+<script>
+// Sortable
+const sortable = document.getElementById('sortable');
+let dragSrc = null;
+sortable.querySelectorAll('li').forEach(li => {
+  li.addEventListener('dragstart', () => { dragSrc = li; li.style.opacity = '.5'; });
+  li.addEventListener('dragend', () => li.style.opacity = '1');
+  li.addEventListener('dragover', e => { e.preventDefault(); });
+  li.addEventListener('drop', e => {
+    e.preventDefault();
+    if (dragSrc && dragSrc !== li) {
+      const all = [...sortable.children];
+      const a = all.indexOf(dragSrc), b = all.indexOf(li);
+      sortable.insertBefore(dragSrc, b > a ? li.nextSibling : li);
+    }
+  });
+});
+
+// Kanban
+let kanbanDrag = null;
+function bindCard(c) {
+  c.addEventListener('dragstart', () => { kanbanDrag = c; c.style.opacity = '.5'; });
+  c.addEventListener('dragend', () => c.style.opacity = '1');
+}
+document.querySelectorAll('.task-card').forEach(bindCard);
+document.querySelectorAll('.kanban-list').forEach(list => {
+  list.addEventListener('dragover', e => { e.preventDefault(); list.style.background = 'rgba(99,102,241,.08)'; });
+  list.addEventListener('dragleave', () => list.style.background = '');
+  list.addEventListener('drop', e => {
+    e.preventDefault();
+    list.style.background = '';
+    if (kanbanDrag) list.appendChild(kanbanDrag);
+  });
+});
+
+// Splitter
+const div = document.getElementById('divider');
+const left = document.getElementById('left-pane');
+let dragging = false;
+div.addEventListener('mousedown', () => dragging = true);
+document.addEventListener('mouseup', () => dragging = false);
+document.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const wrap = document.getElementById('splitter').getBoundingClientRect();
+  const w = ((e.clientX - wrap.left) / wrap.width) * 100;
+  if (w > 10 && w < 90) left.style.width = w + '%';
+});
+</script>

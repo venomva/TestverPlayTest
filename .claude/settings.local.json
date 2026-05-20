@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(ls -la \"E:/Testver/logo/\" 2>&1)",
+      "Bash(cp \"E:/Testver/logo/logo.svg\" \"E:/TestverQADemo/src/public/img/logo.svg\")",
+      "Bash(cp \"E:/Testver/logo/dark-logo.svg\" \"E:/TestverQADemo/src/public/img/dark-logo.svg\")",
+      "Bash(grep -A 4 '<td><code>id</code></td>' /tmp/apidocs.html | head -8)"
+    ]
+  }
+}

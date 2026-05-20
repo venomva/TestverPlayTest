@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%- include('partials/head') %>
+</head>
+<body data-page="<%= typeof page !== 'undefined' ? page : 'standalone' %>">
+  <%- body %>
+  <div class="toast-stack" id="toast-stack"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

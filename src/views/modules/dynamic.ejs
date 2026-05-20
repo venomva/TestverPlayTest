@@ -1,0 +1,135 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module F</div>
+    <h1 data-testid="page-title">Loaders & Waits</h1>
+    <p>Spinners, skeletons, lazy elements, progress bars, infinite scroll, auto-disappearing toasts. Tests your tool's wait logic.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Spinner that resolves after configurable delay</h3>
+    <div class="form-group" style="max-width:200px">
+      <label class="form-label">Delay (ms)</label>
+      <input class="form-control" type="number" id="delay-ms" value="2000" data-testid="delay-input">
+    </div>
+    <button class="btn btn-primary" id="run-spinner" data-testid="start-spinner">Start</button>
+    <div class="mt-3" id="spinner-zone" data-testid="spinner-zone" style="min-height:80px;display:flex;align-items:center;gap:12px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Skeleton loaders → real content</h3>
+    <button class="btn btn-secondary" id="skel-load" data-testid="skel-load">Load content</button>
+    <div class="mt-2" id="skel-zone" data-testid="skel-zone">
+      <div class="skeleton" style="height:18px;width:60%;margin-bottom:10px"></div>
+      <div class="skeleton" style="height:14px;width:90%;margin-bottom:6px"></div>
+      <div class="skeleton" style="height:14px;width:80%;margin-bottom:6px"></div>
+      <div class="skeleton" style="height:14px;width:70%"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Element appears after timeout</h3>
+    <p class="text-muted">A new button appears after 3 seconds.</p>
+    <button class="btn btn-secondary" id="late-trigger" data-testid="late-trigger">Trigger</button>
+    <div id="late-zone" data-testid="late-zone" style="margin-top:12px;min-height:50px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Element disappears after 5 seconds</h3>
+    <button class="btn btn-warning" id="disappear-trigger" data-testid="disappear-trigger">Show ephemeral element</button>
+    <div id="disappear-zone" data-testid="disappear-zone" style="margin-top:12px;min-height:50px"></div>
+  </div>
+
+  <div class="card">
+    <h3>Progress bar (deterministic)</h3>
+    <button class="btn btn-primary" id="prog-start" data-testid="prog-start">Start (5 seconds)</button>
+    <div class="progress mt-2" data-testid="progress"><div class="progress-bar" id="prog-bar" data-testid="progress-bar"></div></div>
+    <span class="form-text" id="prog-label" data-testid="progress-label">0%</span>
+  </div>
+
+  <div class="card">
+    <h3>Auto-refreshing counter</h3>
+    <p class="text-muted">Updates every second.</p>
+    <div class="text-mono" style="font-size:1.5rem;font-weight:700" data-testid="auto-counter" id="auto-counter">0</div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <h3>Infinite scroll list</h3>
+  <p class="text-muted">Scroll to the bottom of the panel to load more items.</p>
+  <div id="inf-scroll" data-testid="inf-scroll" style="height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:12px"></div>
+</div>
+
+<script>
+// Spinner with delay
+document.getElementById('run-spinner').addEventListener('click', async () => {
+  const ms = +document.getElementById('delay-ms').value;
+  const z = document.getElementById('spinner-zone');
+  z.innerHTML = '<div class="spinner"></div><span class="text-muted">Waiting ' + ms + 'ms…</span>';
+  const r = await fetch('/dynamic/echo?delay=' + ms);
+  const d = await r.json();
+  z.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span class="text-success" data-testid="spinner-done">Resolved at ' + d.when + '</span>';
+});
+
+// Skeleton -> content
+document.getElementById('skel-load').addEventListener('click', () => {
+  const z = document.getElementById('skel-zone');
+  setTimeout(() => {
+    z.innerHTML = '<h4 data-testid="loaded-title">Loaded article title</h4><p class="text-muted" data-testid="loaded-body">This is the real content that replaced the skeleton placeholders.</p>';
+  }, 1500);
+});
+
+// Late element
+document.getElementById('late-trigger').addEventListener('click', () => {
+  const z = document.getElementById('late-zone');
+  z.innerHTML = '<span class="text-muted">Waiting…</span>';
+  setTimeout(() => {
+    z.innerHTML = '<button class="btn btn-success" data-testid="late-button">I appeared! Click me</button>';
+  }, 3000);
+});
+
+// Disappear
+document.getElementById('disappear-trigger').addEventListener('click', () => {
+  const z = document.getElementById('disappear-zone');
+  z.innerHTML = '<span class="badge badge-warning" data-testid="ephemeral">Ephemeral element — disappears in 5s</span>';
+  setTimeout(() => z.innerHTML = '', 5000);
+});
+
+// Progress bar
+document.getElementById('prog-start').addEventListener('click', () => {
+  const bar = document.getElementById('prog-bar');
+  const lab = document.getElementById('prog-label');
+  let p = 0;
+  bar.style.width = '0';
+  const t = setInterval(() => {
+    p += 2;
+    bar.style.width = p + '%';
+    lab.textContent = p + '%';
+    if (p >= 100) { clearInterval(t); lab.textContent = 'Complete ✓'; }
+  }, 100);
+});
+
+// Auto counter
+let cnt = 0;
+setInterval(() => { cnt++; const e = document.getElementById('auto-counter'); if (e) e.textContent = cnt; }, 1000);
+
+// Infinite scroll
+const list = document.getElementById('inf-scroll');
+let loading = false;
+async function loadMore() {
+  if (loading) return; loading = true;
+  list.insertAdjacentHTML('beforeend', '<div class="text-muted text-center" id="loader-tmp">Loading…</div>');
+  const r = await fetch('/dynamic/scroll-items');
+  const items = await r.json();
+  document.getElementById('loader-tmp')?.remove();
+  items.forEach(i => {
+    list.insertAdjacentHTML('beforeend', `<div class="card mb-1" data-testid="inf-item-${i.id}" style="border-left:4px solid ${i.color};padding:10px 14px">${i.text}</div>`);
+  });
+  loading = false;
+}
+list.addEventListener('scroll', () => {
+  if (list.scrollTop + list.clientHeight >= list.scrollHeight - 30) loadMore();
+});
+loadMore();
+</script>

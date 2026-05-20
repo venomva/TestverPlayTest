@@ -1,0 +1,80 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module H</div>
+    <h1 data-testid="page-title">Real-time / WebSocket</h1>
+    <p>Open this page in two browser windows — chat, counter, and stock ticker stay in sync via Socket.IO.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Live counter (synced across tabs)</h3>
+    <div class="text-mono text-center" style="font-size:3rem;font-weight:800;color:var(--brand-600)" data-testid="rt-counter" id="rt-counter">0</div>
+    <div class="flex flex-gap-1 flex-center mt-2">
+      <button class="btn btn-success" id="cnt-inc" data-testid="cnt-inc">+ Increment</button>
+      <button class="btn btn-danger"  id="cnt-dec" data-testid="cnt-dec">– Decrement</button>
+      <button class="btn btn-secondary" id="cnt-reset" data-testid="cnt-reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Live stock ticker</h3>
+    <table class="table compact" data-testid="ticker-table">
+      <thead><tr><th>Symbol</th><th>Price</th><th>Δ</th></tr></thead>
+      <tbody id="ticker-body" data-testid="ticker-body"></tbody>
+    </table>
+  </div>
+
+  <div class="card" style="grid-column:span 2">
+    <h3>Live chat</h3>
+    <div id="chat-box" data-testid="chat-box" style="height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-2)"></div>
+    <form class="flex flex-gap-1 mt-2" id="chat-form" data-testid="chat-form">
+      <input class="form-control" id="chat-user" placeholder="Your name" value="<%= currentUser ? currentUser.fullName : 'Guest' %>" style="max-width:180px" data-testid="chat-user">
+      <input class="form-control" id="chat-text" placeholder="Type a message…" data-testid="chat-text">
+      <button class="btn btn-primary" type="submit" data-testid="chat-send">Send</button>
+    </form>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+// Counter
+socket.on('counter:state', n => document.getElementById('rt-counter').textContent = n);
+document.getElementById('cnt-inc').addEventListener('click', () => socket.emit('counter:inc'));
+document.getElementById('cnt-dec').addEventListener('click', () => socket.emit('counter:dec'));
+document.getElementById('cnt-reset').addEventListener('click', () => socket.emit('counter:reset'));
+
+// Ticker
+socket.on('ticker', data => {
+  const b = document.getElementById('ticker-body');
+  b.innerHTML = data.map(s => `
+    <tr data-testid="ticker-${s.symbol}">
+      <td><strong>${s.symbol}</strong></td>
+      <td class="text-mono">$${s.price}</td>
+      <td class="${s.change >= 0 ? 'text-success' : 'text-danger'} text-mono">${s.change >= 0 ? '+' : ''}${s.change}</td>
+    </tr>`).join('');
+});
+
+// Chat
+const cb = document.getElementById('chat-box');
+function add(m) {
+  const el = document.createElement('div');
+  el.className = 'mb-1';
+  el.dataset.testid = 'msg-' + m.id;
+  el.innerHTML = `<span class="badge badge-brand">${m.user}</span> <span class="text-soft" style="font-size:.75rem">${new Date(m.time).toLocaleTimeString()}</span><br>${m.text.replace(/</g,'&lt;')}`;
+  cb.appendChild(el);
+  cb.scrollTop = cb.scrollHeight;
+}
+socket.on('chat:history', list => list.forEach(add));
+socket.on('chat:new', add);
+document.getElementById('chat-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = document.getElementById('chat-user').value.trim();
+  const t = document.getElementById('chat-text').value.trim();
+  if (!t) return;
+  socket.emit('chat:send', { user: u, text: t });
+  document.getElementById('chat-text').value = '';
+});
+</script>

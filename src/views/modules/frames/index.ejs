@@ -1,0 +1,47 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module K</div>
+    <h1 data-testid="page-title">iFrames &amp; Windows</h1>
+    <p>Same-origin frames, nested frames, popups, and new tabs. Tests <code>switchTo().frame()</code> and window-handle logic.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Same-origin iframe</h3>
+    <p class="text-muted">The frame loads <code>/frames/inner</code>. Switch into it to interact.</p>
+    <iframe id="single-iframe" data-testid="single-iframe" src="/frames/inner" style="width:100%;height:300px;border:1px solid var(--border);border-radius:10px"></iframe>
+  </div>
+
+  <div class="card">
+    <h3>Nested iframes (3 levels)</h3>
+    <iframe id="nested-iframe" data-testid="nested-iframe" src="/frames/inner-deep" style="width:100%;height:300px;border:1px solid var(--border);border-radius:10px"></iframe>
+  </div>
+
+  <div class="card">
+    <h3>Sandboxed cross-origin-style iframe</h3>
+    <p class="text-muted">Has <code>sandbox</code> attribute — restricts script access from parent.</p>
+    <iframe sandbox src="/frames/inner" style="width:100%;height:200px;border:1px solid var(--border);border-radius:10px" data-testid="sandboxed-iframe"></iframe>
+  </div>
+
+  <div class="card">
+    <h3>New tab / window</h3>
+    <p class="text-muted">Test multi-window handles.</p>
+    <a href="/frames/popup" target="_blank" rel="noopener" class="btn btn-primary" data-testid="open-newtab">Open in new tab</a>
+    <button class="btn btn-secondary" id="open-popup" data-testid="open-popup">Open popup window</button>
+    <div class="alert alert-info mt-2" id="popup-msg" data-testid="popup-msg" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+document.getElementById('open-popup').addEventListener('click', () => {
+  const w = window.open('/frames/popup', 'tvqPopup', 'width=480,height=420,resizable=yes');
+  window.addEventListener('message', e => {
+    if (e.data && e.data.from === 'popup') {
+      const m = document.getElementById('popup-msg');
+      m.style.display = 'block';
+      m.textContent = 'Popup sent: ' + JSON.stringify(e.data);
+    }
+  });
+});
+</script>

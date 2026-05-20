@@ -1,0 +1,145 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module I</div>
+    <h1 data-testid="page-title">File Operations</h1>
+    <p>Single, multi, and drag-drop uploads with progress. Plus a variety of file downloads.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Single file upload</h3>
+    <form id="single-form" data-testid="single-form" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label" for="single-file">Choose a file (max 5 MB)</label>
+        <input type="file" name="files" id="single-file" class="form-control" data-testid="single-file" style="height:auto;padding:8px">
+      </div>
+      <button class="btn btn-primary" type="submit" data-testid="single-upload">Upload</button>
+    </form>
+    <div class="progress mt-2" style="display:none" data-testid="single-progress" id="single-progress"><div class="progress-bar" id="single-bar"></div></div>
+    <div class="alert alert-success mt-2" id="single-result" data-testid="single-result" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h3>Multi-file upload</h3>
+    <form id="multi-form" data-testid="multi-form">
+      <input type="file" name="files" id="multi-file" multiple class="form-control" data-testid="multi-file" style="height:auto;padding:8px">
+      <button class="btn btn-primary mt-2" type="submit" data-testid="multi-upload">Upload all</button>
+    </form>
+    <div class="mt-2" id="multi-list" data-testid="multi-list"></div>
+  </div>
+
+  <div class="card" style="grid-column:span 2">
+    <h3>Drag &amp; drop zone</h3>
+    <div id="drop-zone" data-testid="drop-zone"
+         style="border:2px dashed var(--brand-300);border-radius:14px;padding:50px;text-align:center;color:var(--text-muted);background:var(--brand-50);transition:all .2s;cursor:pointer">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:8px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+      <div style="color:var(--text);font-weight:600">Drop files here, or click to choose</div>
+      <div style="font-size:.85rem">Max 10 files · 5 MB each</div>
+      <input type="file" id="drop-file" multiple style="display:none" data-testid="drop-file">
+    </div>
+    <div class="mt-2" id="drop-list" data-testid="drop-list"></div>
+  </div>
+
+  <div class="card" style="grid-column:span 2">
+    <h3>Downloads</h3>
+    <p class="text-muted">All downloads use <code>Content-Disposition: attachment</code>.</p>
+    <div class="flex flex-gap-1 flex-wrap">
+      <a href="/files/download/csv"  class="btn btn-secondary" data-testid="dl-csv">⬇ sample.csv</a>
+      <a href="/files/download/json" class="btn btn-secondary" data-testid="dl-json">⬇ sample.json</a>
+      <a href="/files/download/txt"  class="btn btn-secondary" data-testid="dl-txt">⬇ sample.txt</a>
+      <a href="/files/download/html" class="btn btn-secondary" data-testid="dl-html">⬇ sample.html</a>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:span 2">
+    <h3>Uploaded files (in-memory)</h3>
+    <div class="table-wrap" id="uploads-table" data-testid="uploads-table">
+      <table class="table compact">
+        <thead><tr><th>ID</th><th>Name</th><th>Size</th><th>Type</th><th>Uploaded</th><th></th></tr></thead>
+        <tbody id="uploads-body">
+          <% uploads.forEach(u => { %>
+            <tr data-testid="upload-row-<%= u.id %>">
+              <td><%= u.id %></td>
+              <td><a href="<%= u.path %>" target="_blank"><%= u.originalName %></a></td>
+              <td><%= (u.size/1024).toFixed(1) %> KB</td>
+              <td><%= u.mime %></td>
+              <td><%= new Date(u.uploadedAt).toLocaleString() %></td>
+              <td><button class="btn btn-sm btn-danger" data-del="<%= u.id %>" data-testid="upload-del-<%= u.id %>">Delete</button></td>
+            </tr>
+          <% }) %>
+          <% if (!uploads.length) { %>
+            <tr><td colspan="6" class="text-center text-muted" style="padding:30px">No uploads yet.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function uploadWithProgress(form, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/files/upload');
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) onProgress(e.loaded / e.total * 100);
+    };
+    xhr.onload = () => xhr.status === 200 ? resolve(JSON.parse(xhr.responseText)) : reject(xhr.statusText);
+    xhr.onerror = () => reject(xhr.statusText);
+    xhr.send(new FormData(form));
+  });
+}
+
+document.getElementById('single-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pgWrap = document.getElementById('single-progress');
+  const bar = document.getElementById('single-bar');
+  const res = document.getElementById('single-result');
+  pgWrap.style.display = 'block';
+  res.style.display = 'none';
+  try {
+    const data = await uploadWithProgress(e.target, p => bar.style.width = p + '%');
+    res.style.display = 'block';
+    res.innerHTML = '✓ Uploaded: ' + data.uploaded.map(u => u.originalName).join(', ');
+    setTimeout(() => location.reload(), 800);
+  } catch (err) { alert('Upload failed: ' + err); }
+});
+
+document.getElementById('multi-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = await uploadWithProgress(e.target, () => {});
+  document.getElementById('multi-list').innerHTML = data.uploaded.map(u => `<div class="chip">${u.originalName} (${(u.size/1024).toFixed(1)} KB)</div>`).join(' ');
+  setTimeout(() => location.reload(), 800);
+});
+
+const dz = document.getElementById('drop-zone');
+const df = document.getElementById('drop-file');
+dz.addEventListener('click', () => df.click());
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.style.background = 'rgba(99,102,241,.18)'; });
+dz.addEventListener('dragleave', () => dz.style.background = 'var(--brand-50)');
+dz.addEventListener('drop', async e => {
+  e.preventDefault();
+  dz.style.background = 'var(--brand-50)';
+  const fd = new FormData();
+  for (const f of e.dataTransfer.files) fd.append('files', f);
+  const r = await fetch('/files/upload', { method: 'POST', body: fd });
+  const data = await r.json();
+  document.getElementById('drop-list').innerHTML = data.uploaded.map(u => `<div class="chip">${u.originalName}</div>`).join(' ');
+  setTimeout(() => location.reload(), 800);
+});
+df.addEventListener('change', async () => {
+  const fd = new FormData();
+  for (const f of df.files) fd.append('files', f);
+  const r = await fetch('/files/upload', { method: 'POST', body: fd });
+  const data = await r.json();
+  document.getElementById('drop-list').innerHTML = data.uploaded.map(u => `<div class="chip">${u.originalName}</div>`).join(' ');
+  setTimeout(() => location.reload(), 800);
+});
+
+document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+  if (!confirm('Delete this upload?')) return;
+  await fetch('/files/upload/' + b.dataset.del, { method: 'DELETE' });
+  location.reload();
+}));
+</script>

@@ -1,0 +1,69 @@
+<div class="auth-wrap">
+  <div class="auth-panel">
+    <div class="auth-card">
+      <a href="/" class="app-brand lg mb-3" aria-label="Testver home">
+        <span class="logo">
+          <img src="/static/img/logo.svg" alt="Testver" class="logo-light">
+          <img src="/static/img/dark-logo.svg" alt="Testver" class="logo-dark">
+        </span>
+        <span class="brand-text" data-testid="brand-text">Testver</span>
+      </a>
+      <h1 data-testid="page-title">Welcome back 👋</h1>
+      <p class="text-muted mb-3">Sign in to access the full playground. Test creds visible on the home page.</p>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger" data-testid="login-error" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span><%= error %></span>
+        </div>
+      <% } %>
+
+      <form method="post" action="/auth/login" id="login-form" data-testid="login-form" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="username">Username or email <span class="required">*</span></label>
+          <input class="form-control" type="text" name="username" id="username" required
+                 value="<%= typeof username !== 'undefined' ? username : '' %>"
+                 data-testid="username-input" placeholder="admin">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="required">*</span></label>
+          <input class="form-control" type="password" name="password" id="password" required
+                 data-testid="password-input" placeholder="••••••••">
+        </div>
+        <div class="flex-between mb-3">
+          <div class="form-check">
+            <input type="checkbox" name="remember" id="remember" data-testid="remember-checkbox">
+            <label for="remember">Remember me</label>
+          </div>
+          <a href="/auth/forgot" data-testid="forgot-link">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" data-testid="login-submit">Sign in</button>
+      </form>
+
+      <p class="text-muted mt-3 text-center">
+        New here? <a href="/auth/signup" data-testid="signup-link">Create an account</a>
+      </p>
+
+      <div class="card mt-3" style="background:var(--surface-2)">
+        <div class="text-muted" style="font-size:.8rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Quick test accounts</div>
+        <div class="flex flex-gap-1 mt-1 flex-wrap">
+          <span class="chip" data-testid="cred-admin">admin / admin123 (→ 2FA)</span>
+          <span class="chip" data-testid="cred-tester">tester / test123</span>
+          <span class="chip" data-testid="cred-manager">manager / manager123</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-side">
+    <div>
+      <h2>Test every flow your automation needs.</h2>
+      <p>From simple logins to multi-step checkouts, this playground exposes every quirky DOM pattern, async behavior, and edge case real apps throw at automation tools.</p>
+      <ul style="list-style:none;padding:0;margin-top:18px;font-size:.95rem">
+        <li>✦ &nbsp;Stable <code style="background:rgba(255,255,255,.18);color:white">data-testid</code> selectors everywhere</li>
+        <li>✦ &nbsp;Configurable delays, error injection</li>
+        <li>✦ &nbsp;Reset state instantly</li>
+        <li>✦ &nbsp;No database, no install — just <code style="background:rgba(255,255,255,.18);color:white">npm start</code></li>
+      </ul>
+    </div>
+  </div>
+</div>

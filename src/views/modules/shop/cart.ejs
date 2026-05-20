@@ -1,0 +1,85 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Shop</div>
+    <h1 data-testid="page-title">Your cart</h1>
+    <p><%= summary.count %> item(s)</p>
+  </div>
+  <a href="/shop" class="btn btn-ghost" data-testid="continue-shopping">← Continue shopping</a>
+</div>
+
+<% if (!cart.items.length) { %>
+  <div class="card text-center" style="padding:60px" data-testid="cart-empty">
+    <h3>Your cart is empty</h3>
+    <p class="text-muted">Browse the catalog and add some products.</p>
+    <a href="/shop" class="btn btn-primary">Go to shop</a>
+  </div>
+<% } else { %>
+<div class="grid" style="grid-template-columns: 1fr 320px; gap: 24px">
+  <div class="card card-flush">
+    <table class="table" data-testid="cart-table">
+      <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+      <tbody>
+        <% cart.items.forEach(it => { %>
+          <tr data-testid="cart-row-<%= it.productId %>">
+            <td>
+              <div class="flex flex-gap-2">
+                <img src="<%= it.image %>" style="width:60px;height:60px;border-radius:8px;object-fit:cover">
+                <div><strong><%= it.name %></strong></div>
+              </div>
+            </td>
+            <td>$<%= it.price.toFixed(2) %></td>
+            <td>
+              <input type="number" min="1" value="<%= it.quantity %>" class="form-control qty-input" data-id="<%= it.productId %>" data-testid="qty-<%= it.productId %>" style="width:80px">
+            </td>
+            <td>$<%= (it.price * it.quantity).toFixed(2) %></td>
+            <td><button class="btn btn-sm btn-danger remove-btn" data-id="<%= it.productId %>" data-testid="remove-<%= it.productId %>">×</button></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Order summary</h3>
+      <div class="flex-between mt-2"><span>Subtotal</span><span data-testid="sum-subtotal">$<%= summary.subtotal.toFixed(2) %></span></div>
+      <% if (summary.discount > 0) { %>
+        <div class="flex-between text-success"><span>Discount</span><span data-testid="sum-discount">-$<%= summary.discount.toFixed(2) %></span></div>
+      <% } %>
+      <div class="flex-between"><span>Shipping</span><span data-testid="sum-shipping">$<%= summary.shipping.toFixed(2) %></span></div>
+      <div class="flex-between"><span>Tax (8%)</span><span data-testid="sum-tax">$<%= summary.tax.toFixed(2) %></span></div>
+      <div class="divider"></div>
+      <div class="flex-between" style="font-size:1.2rem;font-weight:800"><span>Total</span><span data-testid="sum-total">$<%= summary.total.toFixed(2) %></span></div>
+
+      <h4 class="mt-3">Coupon code</h4>
+      <div class="flex flex-gap-1">
+        <input class="form-control" id="coupon" data-testid="coupon-input" placeholder="SAVE10">
+        <button class="btn btn-secondary" id="apply-coupon" data-testid="apply-coupon">Apply</button>
+      </div>
+      <span class="form-text" id="coupon-msg" data-testid="coupon-msg"></span>
+      <p class="text-muted mt-2" style="font-size:.78rem">Try: <code>SAVE10</code>, <code>WELCOME20</code>, <code>EXPIRED</code>, <code>MAXEDOUT</code></p>
+
+      <a href="/shop/checkout/1" class="btn btn-primary btn-block btn-lg mt-3" data-testid="checkout-btn">Proceed to checkout →</a>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<script>
+document.querySelectorAll('.qty-input').forEach(i => i.addEventListener('change', async () => {
+  await fetch('/shop/cart/update', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ productId: i.dataset.id, quantity: +i.value }) });
+  location.reload();
+}));
+document.querySelectorAll('.remove-btn').forEach(b => b.addEventListener('click', async () => {
+  await fetch('/shop/cart/remove', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ productId: b.dataset.id }) });
+  location.reload();
+}));
+document.getElementById('apply-coupon')?.addEventListener('click', async () => {
+  const code = document.getElementById('coupon').value;
+  const r = await fetch('/shop/cart/coupon', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ code }) });
+  const d = await r.json();
+  const msg = document.getElementById('coupon-msg');
+  if (r.ok) { msg.innerHTML = `<span class="text-success">✓ Applied ${d.code} (${d.discountPct}% off)</span>`; setTimeout(() => location.reload(), 600); }
+  else msg.innerHTML = `<span class="text-danger">${d.error}</span>`;
+});
+</script>

@@ -1,0 +1,107 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module S</div>
+    <h1 data-testid="page-title">Edge Cases</h1>
+    <p>The annoying patterns that break naive automation: stale elements, fixed-header overlap, autofocus, animations.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Stale element</h3>
+    <p class="text-muted">After click, element is replaced with a new one — old reference becomes stale.</p>
+    <div id="stale-host" data-testid="stale-host">
+      <button class="btn btn-primary" data-testid="stale-btn">Click — I'll be replaced</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Element scrolled out of view</h3>
+    <p class="text-muted">The button is far below — must scroll to it.</p>
+    <div style="height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--surface-2)" data-testid="scroll-container">
+      <% for (let i = 0; i < 20; i++) { %>
+        <p>Filler line <%= i + 1 %> — keep scrolling…</p>
+      <% } %>
+      <button class="btn btn-success" data-testid="scrolled-btn">I'm at the bottom</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Click intercepted by sticky header</h3>
+    <p class="text-muted">A fake sticky header overlaps the button until you scroll the inner panel.</p>
+    <div style="position:relative;height:200px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)">
+      <div style="position:sticky;top:0;background:rgba(99,102,241,.95);color:white;padding:12px;z-index:5">Sticky header — covers the button</div>
+      <div style="padding:14px"><button class="btn btn-primary" data-testid="under-sticky-btn">Below sticky</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Animated transition</h3>
+    <p class="text-muted">Wait for animation to complete before next action.</p>
+    <button class="btn btn-primary" id="anim-btn" data-testid="anim-btn">Toggle panel</button>
+    <div id="anim-panel" data-testid="anim-panel" style="margin-top:14px;height:0;overflow:hidden;transition:height .8s ease;background:var(--brand-100);border-radius:10px;color:var(--brand-700);padding:0 14px">
+      <p style="margin:14px 0">Inner content — only fully visible after the height animation.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Looks-enabled but disabled</h3>
+    <p class="text-muted">CSS makes it look clickable; the <code>disabled</code> attribute makes it not.</p>
+    <button class="btn btn-primary" disabled data-testid="fake-enabled" style="opacity:1;cursor:pointer">Looks normal but is disabled</button>
+  </div>
+
+  <div class="card">
+    <h3>Auto-focus &amp; auto-submit</h3>
+    <p class="text-muted">Field auto-focuses, form auto-submits on Enter.</p>
+    <form id="auto-form" data-testid="auto-form" onsubmit="event.preventDefault(); document.getElementById('auto-out').textContent='Submitted: ' + this.q.value;">
+      <input class="form-control" name="q" autofocus data-testid="auto-input" placeholder="Press Enter to submit">
+    </form>
+    <div class="alert alert-info mt-2" id="auto-out" data-testid="auto-out">Idle.</div>
+  </div>
+
+  <div class="card">
+    <h3>Iframe-blocked focus theft</h3>
+    <p class="text-muted">A field that programmatically grabs focus every 2 seconds.</p>
+    <input class="form-control" id="focus-thief" data-testid="focus-thief" placeholder="I steal focus every 2s">
+  </div>
+
+  <div class="card">
+    <h3>Modal that locks scroll</h3>
+    <button class="btn btn-primary" data-modal-open="m-lock" data-testid="open-locking-modal">Open modal that locks scroll</button>
+    <div class="modal-backdrop" id="m-lock" data-testid="m-lock">
+      <div class="modal">
+        <div class="modal-header"><h3 class="card-title">Scroll-locking modal</h3></div>
+        <div class="modal-body"><p>Body scroll is disabled while open. Close to release.</p></div>
+        <div class="modal-footer"><button class="btn btn-primary" data-modal-close data-testid="m-lock-close">Close</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Stale
+const host = document.getElementById('stale-host');
+host.addEventListener('click', e => {
+  if (e.target.dataset.testid === 'stale-btn') {
+    host.innerHTML = '<button class="btn btn-success" data-testid="stale-btn-new">I am NEW — old reference is now stale</button>';
+  }
+});
+
+// Animated
+document.getElementById('anim-btn').addEventListener('click', () => {
+  const p = document.getElementById('anim-panel');
+  p.style.height = p.style.height && p.style.height !== '0px' ? '0' : '80px';
+});
+
+// Focus thief
+setInterval(() => { const el = document.getElementById('focus-thief'); if (el && document.activeElement !== el) {} }, 2000);
+document.getElementById('focus-thief')?.addEventListener('click', () => setInterval(() => document.getElementById('focus-thief').focus(), 2000), { once: true });
+
+// Lock scroll
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  const obs = new MutationObserver(() => {
+    document.body.style.overflow = m.classList.contains('show') ? 'hidden' : '';
+  });
+  obs.observe(m, { attributes: true });
+});
+</script>

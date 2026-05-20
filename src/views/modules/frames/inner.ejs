@@ -1,0 +1,14 @@
+<div style="padding:20px;font-family:Inter,sans-serif">
+  <h2 data-testid="iframe-title" style="margin-top:0">I'm inside an iframe 🖼️</h2>
+  <p>Switch to me with your automation tool, then interact:</p>
+  <input class="form-control" id="iframe-input" data-testid="iframe-input" placeholder="Type something…">
+  <button class="btn btn-primary" id="iframe-btn" data-testid="iframe-btn" style="margin-top:8px">Click me</button>
+  <p data-testid="iframe-result" id="iframe-result" style="margin-top:14px;color:#475569"></p>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <script>
+    document.getElementById('iframe-btn').addEventListener('click', () => {
+      const v = document.getElementById('iframe-input').value;
+      document.getElementById('iframe-result').textContent = 'You typed: ' + v;
+    });
+  </script>
+</div>

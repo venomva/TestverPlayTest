@@ -1,0 +1,106 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module M</div>
+    <h1 data-testid="page-title">Shadow DOM &amp; Web Components</h1>
+    <p>Open and closed shadow roots. Tests <code>shadowRoot</code> piercing in your automation tool.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Open shadow root</h3>
+    <p class="text-muted">Inner elements have <code>data-testid</code> but live inside a shadow tree.</p>
+    <open-card data-testid="open-card-host"></open-card>
+  </div>
+
+  <div class="card">
+    <h3>Closed shadow root (challenge)</h3>
+    <p class="text-muted">Cannot be pierced via <code>.shadowRoot</code> from JS — must use special automation flags (e.g., Playwright's auto-pierce).</p>
+    <closed-card data-testid="closed-card-host"></closed-card>
+  </div>
+
+  <div class="card">
+    <h3>Web component with slot</h3>
+    <p class="text-muted">Slotted content is in light DOM but rendered inside the shadow.</p>
+    <slotted-banner data-testid="slot-banner">
+      <span slot="title">Slotted title</span>
+      <span slot="body">Slotted body content rendered through &lt;slot&gt;</span>
+    </slotted-banner>
+  </div>
+
+  <div class="card">
+    <h3>Nested shadow roots</h3>
+    <p class="text-muted">A shadow tree containing another component with its own shadow.</p>
+    <outer-card data-testid="outer-card"></outer-card>
+  </div>
+</div>
+
+<script>
+class OpenCard extends HTMLElement {
+  constructor(){ super(); const s = this.attachShadow({mode:'open'});
+    s.innerHTML = `
+      <style>
+        :host { display:block; padding:16px; border:1px solid #e2e8f0; border-radius:10px; background:#f1f5f9; }
+        h4 { margin:0 0 8px; color:#4338ca; font-family:Inter,sans-serif }
+        button { background:#6366f1; color:white; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600 }
+        input { width:100%; padding:8px; border-radius:6px; border:1px solid #cbd5e1; margin-bottom:8px; font-family:Inter,sans-serif }
+      </style>
+      <h4 data-testid="shadow-h4">Inside open shadow root</h4>
+      <input data-testid="shadow-input" placeholder="Type inside shadow…">
+      <button data-testid="shadow-btn">Click in shadow</button>
+      <p data-testid="shadow-out" style="margin:10px 0 0;color:#475569;font-family:Inter,sans-serif"></p>`;
+    s.querySelector('button').addEventListener('click', () => {
+      s.querySelector('[data-testid=shadow-out]').textContent = 'Value: ' + s.querySelector('input').value;
+    });
+  }
+}
+customElements.define('open-card', OpenCard);
+
+class ClosedCard extends HTMLElement {
+  constructor(){ super(); const s = this.attachShadow({mode:'closed'});
+    s.innerHTML = `
+      <style>
+        :host { display:block; padding:16px; border:1px solid #fbbf24; border-radius:10px; background:#fef3c7; }
+        h4 { margin:0 0 8px; color:#92400e; font-family:Inter,sans-serif }
+        input { width:100%; padding:8px; border-radius:6px; border:1px solid #fbbf24; font-family:Inter,sans-serif }
+      </style>
+      <h4 data-testid="closed-h4">Inside closed shadow root 🔒</h4>
+      <input data-testid="closed-input" placeholder="Hidden from JS access from outside">`;
+  }
+}
+customElements.define('closed-card', ClosedCard);
+
+class SlottedBanner extends HTMLElement {
+  constructor(){ super(); const s = this.attachShadow({mode:'open'});
+    s.innerHTML = `
+      <style>
+        :host { display:block; padding:18px; border-radius:10px; background:linear-gradient(135deg,#a5b4fc,#fbcfe8); color:#1e293b }
+        h4 { margin:0 0 6px; font-family:Inter,sans-serif }
+        p { margin:0; font-family:Inter,sans-serif; font-size:.9rem }
+      </style>
+      <h4><slot name="title">Default title</slot></h4>
+      <p><slot name="body">Default body</slot></p>`;
+  }
+}
+customElements.define('slotted-banner', SlottedBanner);
+
+class InnerCard extends HTMLElement {
+  constructor(){ super(); const s = this.attachShadow({mode:'open'});
+    s.innerHTML = `
+      <style>:host{display:block;padding:10px;background:#dcfce7;border-radius:8px;font-family:Inter,sans-serif}</style>
+      <span data-testid="inner-shadow">Innermost shadow content</span>`;
+  }
+}
+customElements.define('inner-card', InnerCard);
+
+class OuterCard extends HTMLElement {
+  constructor(){ super(); const s = this.attachShadow({mode:'open'});
+    s.innerHTML = `
+      <style>:host{display:block;padding:14px;background:#f1f5f9;border-radius:10px;border:1px solid #cbd5e1}
+        h5{margin:0 0 8px;font-family:Inter,sans-serif;color:#334155}</style>
+      <h5 data-testid="outer-shadow">Outer shadow root</h5>
+      <inner-card data-testid="inner-card-host"></inner-card>`;
+  }
+}
+customElements.define('outer-card', OuterCard);
+</script>

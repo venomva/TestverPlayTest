@@ -1,0 +1,120 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module E</div>
+    <h1 data-testid="page-title">Tabs, Accordions & Navigation Widgets</h1>
+    <p>Common UI widgets for testing toggling and conditional rendering.</p>
+  </div>
+</div>
+
+<!-- Breadcrumbs -->
+<nav data-testid="breadcrumbs" style="display:flex;gap:6px;align-items:center;font-size:.9rem;margin-bottom:18px;color:var(--text-muted)">
+  <a href="/">Home</a><span>/</span>
+  <a href="/widgets">Widgets</a><span>/</span>
+  <a href="#">Tabs &amp; Accordions</a><span>/</span>
+  <span class="text-brand">Current Page</span>
+</nav>
+
+<h3 class="mt-3">Horizontal tabs (lazy-loaded content)</h3>
+<div class="tab-list" data-tabs id="lazy-tabs">
+  <button class="tab-item active" data-target="lt-1" data-testid="lt-tab-1">Overview</button>
+  <button class="tab-item" data-target="lt-2" data-testid="lt-tab-2">Statistics</button>
+  <button class="tab-item" data-target="lt-3" data-testid="lt-tab-3">Reviews</button>
+  <button class="tab-item" data-target="lt-4" data-testid="lt-tab-4">Settings</button>
+</div>
+<div id="lt-1" class="tab-pane active" data-testid="lt-pane-1"><div class="card">Static overview content. Switch tabs to see lazy fetches.</div></div>
+<div id="lt-2" class="tab-pane" data-testid="lt-pane-2"><div class="card lazy-pane" data-tab="stats">…</div></div>
+<div id="lt-3" class="tab-pane" data-testid="lt-pane-3"><div class="card lazy-pane" data-tab="reviews">…</div></div>
+<div id="lt-4" class="tab-pane" data-testid="lt-pane-4"><div class="card lazy-pane" data-tab="settings">…</div></div>
+
+<h3 class="mt-4">Accordion</h3>
+<div data-testid="accordion">
+  <div class="accordion-item open">
+    <button class="accordion-trigger" data-testid="acc-1">
+      <span>What is TestverQA Playground?</span>
+      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="accordion-content" data-testid="acc-content-1">A comprehensive web app to exercise every pattern an automation tool needs to handle.</div>
+  </div>
+  <div class="accordion-item">
+    <button class="accordion-trigger" data-testid="acc-2"><span>Does it require a database?</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="accordion-content" data-testid="acc-content-2">No. State lives in memory and resets via the ↻ icon.</div>
+  </div>
+  <div class="accordion-item">
+    <button class="accordion-trigger" data-testid="acc-3"><span>How are elements identified?</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button>
+    <div class="accordion-content" data-testid="acc-content-3">Every interactive element has a stable <code>data-testid</code>, plus IDs and ARIA attributes.</div>
+  </div>
+</div>
+
+<h3 class="mt-4">Mega menu</h3>
+<div class="card" style="overflow:visible">
+  <div style="position:relative;display:inline-block">
+    <button class="btn btn-secondary" id="mega-trigger" data-testid="mega-trigger">Browse categories ▾</button>
+    <div id="mega-panel" data-testid="mega-panel" style="display:none;position:absolute;top:100%;left:0;margin-top:8px;width:580px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-xl);padding:24px;z-index:50">
+      <div class="grid grid-3">
+        <div>
+          <h4>Electronics</h4>
+          <a href="#" class="nav-item" data-testid="mega-laptops">Laptops</a>
+          <a href="#" class="nav-item" data-testid="mega-phones">Phones</a>
+          <a href="#" class="nav-item" data-testid="mega-tablets">Tablets</a>
+        </div>
+        <div>
+          <h4>Fashion</h4>
+          <a href="#" class="nav-item" data-testid="mega-mens">Men's</a>
+          <a href="#" class="nav-item" data-testid="mega-womens">Women's</a>
+          <a href="#" class="nav-item" data-testid="mega-kids">Kids</a>
+        </div>
+        <div>
+          <h4>Home</h4>
+          <a href="#" class="nav-item" data-testid="mega-furniture">Furniture</a>
+          <a href="#" class="nav-item" data-testid="mega-kitchen">Kitchen</a>
+          <a href="#" class="nav-item" data-testid="mega-decor">Décor</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 class="mt-4">Vertical tabs</h3>
+<div class="card flex" style="padding:0;overflow:hidden">
+  <div style="width:180px;border-right:1px solid var(--border);background:var(--surface-2);padding:14px">
+    <button class="nav-item active" data-vtab="v1" data-testid="vtab-1">Profile</button>
+    <button class="nav-item" data-vtab="v2" data-testid="vtab-2">Security</button>
+    <button class="nav-item" data-vtab="v3" data-testid="vtab-3">Notifications</button>
+    <button class="nav-item" data-vtab="v4" data-testid="vtab-4">Billing</button>
+  </div>
+  <div style="flex:1;padding:24px" id="vtab-content" data-testid="vtab-content">
+    <h4>Profile</h4>
+    <p class="text-muted">Profile settings panel content.</p>
+  </div>
+</div>
+
+<script>
+// Lazy tabs
+document.getElementById('lazy-tabs').querySelectorAll('.tab-item').forEach(b => b.addEventListener('click', async () => {
+  const id = b.dataset.target;
+  const pane = document.getElementById(id);
+  const lazy = pane.querySelector('.lazy-pane');
+  if (lazy && lazy.textContent === '…') {
+    lazy.innerHTML = '<div class="spinner sm"></div> Loading…';
+    const r = await fetch('/widgets/lazy/' + lazy.dataset.tab);
+    const d = await r.json();
+    lazy.textContent = d.content;
+  }
+}));
+
+// Mega menu
+const trig = document.getElementById('mega-trigger');
+const panel = document.getElementById('mega-panel');
+trig.addEventListener('mouseenter', () => panel.style.display = 'block');
+trig.parentElement.addEventListener('mouseleave', () => panel.style.display = 'none');
+trig.addEventListener('click', () => panel.style.display = panel.style.display === 'none' ? 'block' : 'none');
+
+// Vertical tabs
+const tabs = { v1: { t: 'Profile', d: 'Profile settings panel content.' }, v2: { t: 'Security', d: 'Two-factor, sessions, devices.' }, v3: { t: 'Notifications', d: 'Email, push, SMS preferences.' }, v4: { t: 'Billing', d: 'Plan, invoices, payment methods.' } };
+document.querySelectorAll('[data-vtab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-vtab]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const t = tabs[b.dataset.vtab];
+  document.getElementById('vtab-content').innerHTML = `<h4>${t.t}</h4><p class="text-muted">${t.d}</p>`;
+}));
+</script>

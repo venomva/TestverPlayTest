@@ -1,0 +1,203 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module D</div>
+    <h1 data-testid="page-title">Tables & Grids</h1>
+    <p>Sortable, filterable, paginated, editable, expandable, virtual-scroll. Hits real REST endpoints (<code>/tables/data</code>).</p>
+  </div>
+</div>
+
+<div class="tab-list" data-tabs>
+  <button class="tab-item active" data-target="tab-rich" data-testid="tab-rich">Rich data table</button>
+  <button class="tab-item" data-target="tab-static" data-testid="tab-static">Static</button>
+  <button class="tab-item" data-target="tab-expand" data-testid="tab-expand">Expandable</button>
+  <button class="tab-item" data-target="tab-virtual" data-testid="tab-virtual">Virtual (10k rows)</button>
+</div>
+
+<div id="tab-rich" class="tab-pane active">
+  <div class="card card-flush">
+    <div class="table-toolbar">
+      <input class="form-control" id="t-search" placeholder="Search name or SKU…" style="max-width:280px" data-testid="t-search">
+      <select class="form-control" id="t-cat" style="max-width:200px" data-testid="t-category">
+        <option value="">All categories</option>
+      </select>
+      <select class="form-control" id="t-limit" style="max-width:100px" data-testid="t-limit">
+        <option>10</option><option>25</option><option>50</option><option>100</option>
+      </select>
+      <div class="header-spacer" style="flex:1"></div>
+      <span class="text-muted" id="t-info" data-testid="t-info"></span>
+    </div>
+    <div class="table-wrap" style="border:none;border-radius:0">
+      <table class="table" data-testid="t-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="t-checkall" data-testid="t-checkall"></th>
+            <th class="sort" data-sort="id" data-testid="t-h-id">ID ▾</th>
+            <th class="sort" data-sort="name" data-testid="t-h-name">Name ▾</th>
+            <th class="sort" data-sort="sku" data-testid="t-h-sku">SKU ▾</th>
+            <th class="sort" data-sort="categoryName" data-testid="t-h-cat">Category ▾</th>
+            <th class="sort" data-sort="price" data-testid="t-h-price">Price ▾</th>
+            <th class="sort" data-sort="stock" data-testid="t-h-stock">Stock ▾</th>
+            <th class="sort" data-sort="rating" data-testid="t-h-rating">Rating ▾</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="t-body" data-testid="t-body">
+          <tr><td colspan="9" class="text-center text-muted" style="padding:40px">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="t-pagination" data-testid="t-pagination"></div>
+  </div>
+</div>
+
+<div id="tab-static" class="tab-pane">
+  <div class="table-wrap">
+    <table class="table" data-testid="static-table">
+      <thead><tr><th>#</th><th>Name</th><th>Status</th><th>Joined</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Alice Johnson</td><td><span class="badge badge-success">Active</span></td><td>Jan 12, 2024</td></tr>
+        <tr><td>2</td><td>Bob Smith</td><td><span class="badge badge-warning">Pending</span></td><td>Feb 04, 2024</td></tr>
+        <tr><td>3</td><td>Charlie Davis</td><td><span class="badge badge-danger">Suspended</span></td><td>Mar 21, 2024</td></tr>
+        <tr><td>4</td><td>Dana Lee</td><td><span class="badge badge-success">Active</span></td><td>Apr 05, 2024</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="tab-expand" class="tab-pane">
+  <div class="table-wrap">
+    <table class="table" data-testid="expand-table">
+      <thead><tr><th></th><th>Order #</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr class="parent-row" data-order-id="<%= o.id %>" data-testid="expand-row-<%= o.id %>" style="cursor:pointer">
+            <td><span class="text-brand">▶</span></td>
+            <td><strong><%= o.orderNumber %></strong></td>
+            <td><%= o.userName %></td>
+            <td>$<%= o.total %></td>
+            <td><span class="badge"><%= o.status %></span></td>
+          </tr>
+          <tr class="child-row" data-parent="<%= o.id %>" data-testid="expand-detail-<%= o.id %>" style="display:none">
+            <td colspan="5" style="background:var(--surface-2)">
+              <div style="padding:12px 24px">
+                <strong>Items:</strong>
+                <ul>
+                  <% o.items.forEach(it => { %>
+                    <li><%= it.productName %> × <%= it.quantity %> = $<%= (it.price * it.quantity).toFixed(2) %></li>
+                  <% }) %>
+                </ul>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="tab-virtual" class="tab-pane">
+  <p class="text-muted">10,000 rows rendered with virtual scrolling — only visible rows are in DOM.</p>
+  <div class="card card-flush">
+    <div id="virtual-scroller" data-testid="virtual-scroller" style="height:480px;overflow:auto;position:relative">
+      <div id="virtual-spacer" style="position:relative"></div>
+      <div id="virtual-rows" style="position:absolute;top:0;left:0;right:0"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== Rich table ======
+let state = { page: 1, limit: 10, sort: 'id', dir: 'asc', search: '', category: '' };
+async function loadTable() {
+  const q = new URLSearchParams(state).toString();
+  const r = await fetch('/tables/data?' + q);
+  const data = await r.json();
+  const tbody = document.getElementById('t-body');
+  tbody.innerHTML = data.rows.map(p => `
+    <tr data-row-id="${p.id}" data-testid="t-row-${p.id}">
+      <td><input type="checkbox" class="row-check" data-testid="t-row-${p.id}-check"></td>
+      <td>${p.id}</td>
+      <td><strong>${p.name}</strong></td>
+      <td class="text-mono">${p.sku}</td>
+      <td><span class="chip">${p.categoryName}</span></td>
+      <td>$${p.price.toFixed(2)}</td>
+      <td>${p.stock > 0 ? p.stock : '<span class="badge badge-danger">Out</span>'}</td>
+      <td>${p.rating} ★</td>
+      <td><button class="btn btn-sm btn-danger" data-testid="t-row-${p.id}-del">Del</button></td>
+    </tr>`).join('');
+  document.getElementById('t-info').textContent = `Showing ${data.rows.length} of ${data.total} rows`;
+  // Pagination
+  const pg = document.getElementById('t-pagination');
+  let html = '<span class="text-muted">Page</span>';
+  html += `<button class="page-btn" data-testid="t-prev" ${state.page === 1 ? 'disabled' : ''}>‹</button>`;
+  for (let i = 1; i <= data.totalPages; i++) {
+    if (i === 1 || i === data.totalPages || Math.abs(i - state.page) <= 2) {
+      html += `<button class="page-btn ${i === state.page ? 'active' : ''}" data-page="${i}" data-testid="t-page-${i}">${i}</button>`;
+    } else if (Math.abs(i - state.page) === 3) html += '<span style="padding:0 4px">…</span>';
+  }
+  html += `<button class="page-btn" data-testid="t-next" ${state.page === data.totalPages ? 'disabled' : ''}>›</button>`;
+  pg.innerHTML = html;
+  // Cats
+  const cat = document.getElementById('t-cat');
+  if (cat.options.length === 1) {
+    data.categories.forEach(c => cat.add(new Option(c, c)));
+  }
+  // Bind delete
+  tbody.querySelectorAll('[data-testid$=-del]').forEach(b => b.addEventListener('click', async e => {
+    const tr = b.closest('tr');
+    if (!confirm('Delete row ' + tr.dataset.rowId + '?')) return;
+    await fetch('/tables/data/' + tr.dataset.rowId, { method: 'DELETE' });
+    loadTable();
+  }));
+}
+document.addEventListener('click', e => {
+  if (e.target.matches('[data-testid=t-prev]')) { state.page--; loadTable(); }
+  if (e.target.matches('[data-testid=t-next]')) { state.page++; loadTable(); }
+  if (e.target.dataset.page) { state.page = +e.target.dataset.page; loadTable(); }
+  if (e.target.matches('.sort')) {
+    const s = e.target.dataset.sort;
+    state.dir = state.sort === s && state.dir === 'asc' ? 'desc' : 'asc';
+    state.sort = s;
+    loadTable();
+  }
+});
+document.getElementById('t-search')?.addEventListener('input', e => { state.search = e.target.value; state.page = 1; loadTable(); });
+document.getElementById('t-cat')?.addEventListener('change', e => { state.category = e.target.value; state.page = 1; loadTable(); });
+document.getElementById('t-limit')?.addEventListener('change', e => { state.limit = +e.target.value; state.page = 1; loadTable(); });
+document.getElementById('t-checkall')?.addEventListener('change', e => {
+  document.querySelectorAll('.row-check').forEach(c => c.checked = e.target.checked);
+});
+loadTable();
+
+// Expandable
+document.querySelectorAll('.parent-row').forEach(r => r.addEventListener('click', () => {
+  const id = r.dataset.orderId;
+  const c = document.querySelector(`.child-row[data-parent="${id}"]`);
+  c.style.display = c.style.display === 'none' ? 'table-row' : 'none';
+  r.querySelector('span').textContent = c.style.display === 'none' ? '▶' : '▼';
+}));
+
+// Virtual scroll
+const ITEMS = 10000;
+const ROW_H = 40;
+const scroller = document.getElementById('virtual-scroller');
+const spacer = document.getElementById('virtual-spacer');
+const rows = document.getElementById('virtual-rows');
+spacer.style.height = (ITEMS * ROW_H) + 'px';
+function renderVirtual() {
+  const top = scroller.scrollTop;
+  const start = Math.max(0, Math.floor(top / ROW_H) - 5);
+  const end = Math.min(ITEMS, Math.ceil((top + scroller.clientHeight) / ROW_H) + 5);
+  let html = '';
+  for (let i = start; i < end; i++) {
+    html += `<div data-testid="v-row-${i}" style="position:absolute;top:${i*ROW_H}px;left:0;right:0;height:${ROW_H}px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid var(--border);font-size:.9rem">
+      <span class="text-muted text-mono" style="width:80px">#${String(i+1).padStart(5,'0')}</span>
+      <span style="flex:1">Row ${i+1} — virtualised data point</span>
+      <span class="badge">${i % 4 === 0 ? 'A' : i % 4 === 1 ? 'B' : i % 4 === 2 ? 'C' : 'D'}</span>
+    </div>`;
+  }
+  rows.innerHTML = html;
+}
+scroller.addEventListener('scroll', renderVirtual);
+renderVirtual();
+</script>

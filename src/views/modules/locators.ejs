@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module R</div>
+    <h1 data-testid="page-title">Locator Challenges</h1>
+    <p>Real-world DOM patterns that often break naive selectors. Practice writing robust locators here.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Stable IDs ✓</h3>
+    <p class="text-muted">Easy mode — every element has a clean <code>id</code> and <code>data-testid</code>.</p>
+    <input class="form-control" id="stable-input" data-testid="stable-input" placeholder="Find me by id">
+    <button class="btn btn-primary mt-2" id="stable-btn" data-testid="stable-btn">Stable button</button>
+  </div>
+
+  <div class="card">
+    <h3>Dynamic IDs ⚠️</h3>
+    <p class="text-muted">IDs regenerate on every page load. Use text or <code>data-stable</code>.</p>
+    <input class="form-control" id="user_<%= dyn %>" data-stable="dynamic-input" placeholder="My id changes!">
+    <button class="btn btn-primary mt-2" id="btn_<%= dyn %>" data-stable="dynamic-btn">Submit</button>
+    <p class="text-muted mt-2" style="font-size:.78rem">Current dynamic suffix: <code><%= dyn %></code> · stable: <code>data-stable</code></p>
+  </div>
+
+  <div class="card">
+    <h3>Duplicate IDs (anti-pattern) ⚠️</h3>
+    <p class="text-muted">Three buttons all share <code>id="duplicate"</code>. Locate by index or context.</p>
+    <div class="flex flex-gap-1">
+      <button id="duplicate" class="btn btn-secondary" data-testid="dup-1">First</button>
+      <button id="duplicate" class="btn btn-secondary" data-testid="dup-2">Second</button>
+      <button id="duplicate" class="btn btn-secondary" data-testid="dup-3">Third</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Identical siblings</h3>
+    <p class="text-muted">Same tag, no IDs, no classes — pick by index/position.</p>
+    <ul style="list-style:none;padding:0">
+      <li class="card mb-1" style="padding:10px 14px">Item one</li>
+      <li class="card mb-1" style="padding:10px 14px">Item two</li>
+      <li class="card mb-1" style="padding:10px 14px">Item three</li>
+      <li class="card mb-1" style="padding:10px 14px">Item four</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Deeply nested DOM</h3>
+    <p class="text-muted">Element is 8 levels deep — XPath challenge.</p>
+    <div><div><div><div><div><div><div>
+      <button class="btn btn-primary" data-testid="deep-btn">I'm 7 divs deep</button>
+    </div></div></div></div></div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>No attributes — text only</h3>
+    <p class="text-muted">No id/class/data — locate by visible text.</p>
+    <button>Subscribe Now</button>
+    <button>Cancel</button>
+    <button>Read more</button>
+  </div>
+
+  <div class="card">
+    <h3>Hidden vs visible</h3>
+    <p class="text-muted">Three "Submit" buttons, only one is visible.</p>
+    <button class="btn btn-primary" style="display:none">Submit</button>
+    <button class="btn btn-primary" style="visibility:hidden">Submit</button>
+    <button class="btn btn-primary" data-testid="visible-submit">Submit</button>
+  </div>
+
+  <div class="card">
+    <h3>Overlapping z-index</h3>
+    <p class="text-muted">Invisible overlay covers the button. Click intercepted.</p>
+    <div style="position:relative;height:60px">
+      <button class="btn btn-primary" style="position:absolute;left:0;top:0" data-testid="covered-btn">Real button</button>
+      <div style="position:absolute;inset:0;background:transparent;z-index:10" data-testid="invisible-overlay"></div>
+    </div>
+  </div>
+</div>

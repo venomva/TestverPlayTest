@@ -1,0 +1,68 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module U</div>
+    <h1 data-testid="page-title">Accessibility (a11y)</h1>
+    <p>Practice elements with proper ARIA, keyboard navigation, and screen-reader-only text.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>ARIA-labeled icon button</h3>
+    <p class="text-muted">No visible text — locate by aria-label.</p>
+    <button class="icon-btn" aria-label="Add to favorites" data-testid="aria-fav">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9"/></svg>
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Screen-reader only text</h3>
+    <p class="text-muted">Visible button has icon, but extra text is for screen readers.</p>
+    <button class="btn btn-primary" data-testid="sr-btn">
+      🛒 <span class="sr-only" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Add to cart for $19.99</span>
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>ARIA live region</h3>
+    <button class="btn btn-secondary" id="live-btn" data-testid="live-btn">Update status</button>
+    <div role="status" aria-live="polite" aria-atomic="true" class="alert alert-info mt-2" id="live-region" data-testid="live-region">Initial status.</div>
+  </div>
+
+  <div class="card">
+    <h3>Tabbable form (keyboard nav)</h3>
+    <p class="text-muted">Tab through 4 elements in order.</p>
+    <input class="form-control mb-1" data-testid="tab-1" placeholder="Field 1">
+    <input class="form-control mb-1" data-testid="tab-2" placeholder="Field 2">
+    <input class="form-control mb-1" data-testid="tab-3" placeholder="Field 3" tabindex="3">
+    <input class="form-control mb-1" data-testid="tab-4" placeholder="Field 4 (tabindex 1, visits first!)" tabindex="1">
+  </div>
+
+  <div class="card">
+    <h3>ARIA expanded button</h3>
+    <button id="exp-btn" class="btn btn-primary" aria-expanded="false" aria-controls="exp-panel" data-testid="exp-btn">Show details</button>
+    <div id="exp-panel" data-testid="exp-panel" hidden style="margin-top:14px"><p>Hidden details revealed!</p></div>
+  </div>
+
+  <div class="card">
+    <h3>Negative case — broken ARIA</h3>
+    <p class="text-muted">Bad: button without label, with wrong role.</p>
+    <div role="button" tabindex="-1" data-testid="bad-button" style="cursor:pointer;padding:10px;background:var(--gray-200);border-radius:8px;display:inline-block">No accessible name (negative example)</div>
+  </div>
+</div>
+
+<script>
+let n = 0;
+document.getElementById('live-btn').addEventListener('click', () => {
+  n++;
+  document.getElementById('live-region').textContent = 'Status updated ' + n + ' time(s) at ' + new Date().toLocaleTimeString();
+});
+document.getElementById('exp-btn').addEventListener('click', () => {
+  const b = document.getElementById('exp-btn');
+  const p = document.getElementById('exp-panel');
+  const open = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', String(!open));
+  p.hidden = open;
+  b.textContent = open ? 'Show details' : 'Hide details';
+});
+</script>

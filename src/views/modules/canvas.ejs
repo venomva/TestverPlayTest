@@ -1,0 +1,90 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module N</div>
+    <h1 data-testid="page-title">Canvas &amp; SVG</h1>
+    <p>HTML5 canvas drawing, signature pad, and interactive SVG.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3>Drawing pad</h3>
+    <canvas id="canvas-draw" data-testid="canvas-draw" width="500" height="280" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;width:100%;cursor:crosshair"></canvas>
+    <div class="flex flex-gap-1 mt-2">
+      <input type="color" value="#6366f1" id="canvas-color" data-testid="canvas-color" class="form-control" style="width:60px;height:40px;padding:4px">
+      <button class="btn btn-secondary" id="canvas-clear" data-testid="canvas-clear">Clear</button>
+      <button class="btn btn-primary" id="canvas-save" data-testid="canvas-save">Save as PNG</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Signature pad</h3>
+    <canvas id="sig-pad" data-testid="sig-pad" width="500" height="200" style="background:#fff;border:1px dashed var(--border);border-radius:10px;width:100%;cursor:crosshair"></canvas>
+    <div class="flex flex-gap-1 mt-2">
+      <button class="btn btn-secondary" id="sig-clear" data-testid="sig-clear">Clear</button>
+      <button class="btn btn-primary" id="sig-confirm" data-testid="sig-confirm">Confirm signature</button>
+      <span class="text-muted" id="sig-status" data-testid="sig-status"></span>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:span 2">
+    <h3>Interactive SVG (clickable regions)</h3>
+    <p class="text-muted">Click any quadrant.</p>
+    <svg viewBox="0 0 400 200" data-testid="interactive-svg" style="width:100%;max-width:600px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)">
+      <rect x="0" y="0" width="200" height="100" fill="#a5b4fc" data-testid="svg-region-1" data-region="Top-left" style="cursor:pointer"/>
+      <rect x="200" y="0" width="200" height="100" fill="#fbcfe8" data-testid="svg-region-2" data-region="Top-right" style="cursor:pointer"/>
+      <rect x="0" y="100" width="200" height="100" fill="#5eead4" data-testid="svg-region-3" data-region="Bottom-left" style="cursor:pointer"/>
+      <rect x="200" y="100" width="200" height="100" fill="#fcd34d" data-testid="svg-region-4" data-region="Bottom-right" style="cursor:pointer"/>
+      <text x="100" y="55" text-anchor="middle" fill="white" font-weight="700" font-family="Inter">Top-left</text>
+      <text x="300" y="55" text-anchor="middle" fill="white" font-weight="700" font-family="Inter">Top-right</text>
+      <text x="100" y="155" text-anchor="middle" fill="white" font-weight="700" font-family="Inter">Bottom-left</text>
+      <text x="300" y="155" text-anchor="middle" fill="white" font-weight="700" font-family="Inter">Bottom-right</text>
+    </svg>
+    <div class="alert alert-info mt-2" id="svg-msg" data-testid="svg-msg">Click a region.</div>
+  </div>
+</div>
+
+<script>
+function setupDraw(canvas) {
+  const ctx = canvas.getContext('2d');
+  let drawing = false, last = null;
+  function pos(e){ const r = canvas.getBoundingClientRect(); return { x: (e.clientX-r.left)*(canvas.width/r.width), y:(e.clientY-r.top)*(canvas.height/r.height) }; }
+  canvas.addEventListener('mousedown', e => { drawing = true; last = pos(e); });
+  canvas.addEventListener('mouseup', () => drawing = false);
+  canvas.addEventListener('mouseleave', () => drawing = false);
+  canvas.addEventListener('mousemove', e => {
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.strokeStyle = canvas._color || '#000';
+    ctx.lineWidth = canvas._width || 2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+  });
+  return ctx;
+}
+
+const c = document.getElementById('canvas-draw');
+setupDraw(c);
+document.getElementById('canvas-color').addEventListener('input', e => c._color = e.target.value);
+c._color = '#6366f1';
+document.getElementById('canvas-clear').addEventListener('click', () => c.getContext('2d').clearRect(0,0,c.width,c.height));
+document.getElementById('canvas-save').addEventListener('click', () => {
+  const a = document.createElement('a'); a.download = 'drawing.png'; a.href = c.toDataURL(); a.click();
+});
+
+const s = document.getElementById('sig-pad');
+setupDraw(s);
+s._color = '#1e293b';
+s._width = 3;
+let sigDirty = false;
+s.addEventListener('mousedown', () => sigDirty = true);
+document.getElementById('sig-clear').addEventListener('click', () => { s.getContext('2d').clearRect(0,0,s.width,s.height); sigDirty = false; document.getElementById('sig-status').textContent=''; });
+document.getElementById('sig-confirm').addEventListener('click', () => {
+  document.getElementById('sig-status').innerHTML = sigDirty ? '<span class="text-success">✓ Signature captured</span>' : '<span class="text-danger">Please sign first</span>';
+});
+
+document.querySelectorAll('[data-region]').forEach(r => r.addEventListener('click', () => {
+  document.getElementById('svg-msg').textContent = 'You clicked: ' + r.dataset.region;
+}));
+</script>

@@ -1,0 +1,55 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Debug</div>
+    <h1 data-testid="page-title">State Inspector</h1>
+    <p>Inspect, reseed, and snapshot the in-memory store. Seed size: <span class="badge badge-brand"><%= seedSize %></span> · Seeded at: <code><%= new Date(seededAt).toLocaleString() %></code></p>
+  </div>
+</div>
+
+<div class="grid grid-4">
+  <% Object.entries(counts).forEach(([k, v]) => { %>
+    <div class="card text-center" data-testid="count-<%= k %>">
+      <div class="text-muted" style="font-size:.78rem;text-transform:uppercase;letter-spacing:.04em"><%= k %></div>
+      <div style="font-size:1.6rem;font-weight:800" class="text-brand"><%= v %></div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="card mt-3">
+  <h3>Reset state</h3>
+  <p class="text-muted">Truncates all data and reseeds with the chosen dataset size.</p>
+  <form method="post" action="/debug/reset" class="flex flex-gap-1">
+    <select name="size" class="form-control" style="max-width:200px" data-testid="reset-size">
+      <option value="small">Small (~10 users / 50 products)</option>
+      <option value="medium" selected>Medium (~50 users / 500 products)</option>
+      <option value="large">Large (~200 users / 5,000 products)</option>
+    </select>
+    <button class="btn btn-danger" type="submit" data-testid="reset-go">Reset &amp; reseed</button>
+  </form>
+</div>
+
+<div class="card mt-3">
+  <h3>Snapshot &amp; restore</h3>
+  <button class="btn btn-secondary" id="snap-btn" data-testid="snap-btn">Download state.json</button>
+  <p class="text-muted mt-2" style="font-size:.85rem">A complete dump of the in-memory store. Useful for reproducing test scenarios.</p>
+</div>
+
+<div class="card mt-3">
+  <h3>Test credentials</h3>
+  <ul>
+    <li><code>admin / admin123</code> — admin (goes through 2FA)</li>
+    <li><code>tester / test123</code> — regular user</li>
+    <li><code>manager / manager123</code> — manager</li>
+  </ul>
+</div>
+
+<script>
+document.getElementById('snap-btn').addEventListener('click', async () => {
+  const r = await fetch('/debug/state/json');
+  const blob = await r.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'state-' + Date.now() + '.json';
+  a.click();
+});
+</script>

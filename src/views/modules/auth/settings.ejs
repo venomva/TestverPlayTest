@@ -1,0 +1,274 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">My account</div>
+    <h1 data-testid="page-title">Account settings</h1>
+    <p>Update your details, change your password, and manage notifications &amp; security.</p>
+  </div>
+  <div class="flex flex-gap-1">
+    <a href="/auth/profile" class="btn btn-secondary" data-testid="settings-go-profile">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      View profile
+    </a>
+    <a href="/auth/logout" class="btn btn-ghost" data-testid="settings-logout">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign out
+    </a>
+  </div>
+</div>
+
+<% if (typeof success !== 'undefined' && success) { %>
+  <div class="alert alert-success" data-testid="settings-success">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    <span><%= success %></span>
+  </div>
+<% } %>
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-danger" data-testid="settings-error">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span><%= error %></span>
+  </div>
+<% } %>
+
+<!-- Section nav -->
+<div class="grid" style="grid-template-columns: 240px minmax(0, 1fr); gap: 22px">
+  <aside class="card settings-nav" data-testid="settings-nav" style="padding:8px;height:fit-content;position:sticky;top:calc(var(--header-h) + 18px)">
+    <a href="#section-profile" class="nav-item active" data-jump="section-profile" data-testid="snav-profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile details
+    </a>
+    <a href="#section-password" class="nav-item" data-jump="section-password" data-testid="snav-password">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      Password
+    </a>
+    <a href="#section-security" class="nav-item" data-jump="section-security" data-testid="snav-security">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Security
+    </a>
+    <a href="#section-notifications" class="nav-item" data-jump="section-notifications" data-testid="snav-notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      Notifications
+    </a>
+    <a href="#section-sessions" class="nav-item" data-jump="section-sessions" data-testid="snav-sessions">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Sessions &amp; devices
+    </a>
+    <a href="#section-danger" class="nav-item" data-jump="section-danger" data-testid="snav-danger" style="color:var(--danger)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
+      Danger zone
+    </a>
+  </aside>
+
+  <div>
+    <!-- Profile details -->
+    <div class="card mb-3" id="section-profile" data-testid="section-profile">
+      <h3>Profile details</h3>
+      <p class="text-muted mb-3" style="font-size:.88rem">Your name and email are visible to other users.</p>
+      <form method="post" action="/auth/settings" data-testid="profile-form">
+        <input type="hidden" name="action" value="profile">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" value="<%= currentUser.username %>" readonly data-testid="settings-username">
+            <span class="form-text">Read-only</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <input type="text" class="form-control" value="<%= currentUser.role %>" readonly data-testid="settings-role">
+            <span class="form-text">Read-only</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full name</label>
+          <input type="text" name="fullName" class="form-control" value="<%= currentUser.fullName %>" data-testid="settings-fullname">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" value="<%= currentUser.email %>" data-testid="settings-email">
+        </div>
+        <button type="submit" class="btn btn-primary" data-testid="settings-save-profile">Save profile</button>
+      </form>
+    </div>
+
+    <!-- Password -->
+    <div class="card mb-3" id="section-password" data-testid="section-password">
+      <h3>Change password</h3>
+      <p class="text-muted mb-3" style="font-size:.88rem">For tests: current password is your seeded one (e.g. <code>test123</code> for tester).</p>
+      <form method="post" action="/auth/settings" data-testid="password-form" autocomplete="off">
+        <input type="hidden" name="action" value="password">
+        <div class="form-group">
+          <label class="form-label">Current password <span class="required">*</span></label>
+          <input type="password" name="currentPassword" class="form-control" required data-testid="pw-current">
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">New password <span class="required">*</span></label>
+            <input type="password" name="newPassword" class="form-control" required minlength="8" data-testid="pw-new">
+            <span class="form-text">Minimum 8 characters</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm new password <span class="required">*</span></label>
+            <input type="password" name="confirmPassword" class="form-control" required minlength="8" data-testid="pw-confirm">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" data-testid="settings-save-password">Update password</button>
+      </form>
+    </div>
+
+    <!-- Security -->
+    <div class="card mb-3" id="section-security" data-testid="section-security">
+      <h3>Security</h3>
+      <div class="security-row" data-testid="sec-2fa">
+        <div>
+          <div class="fw-700">Two-factor authentication</div>
+          <div class="text-muted" style="font-size:.85rem">Add an extra OTP step at login.</div>
+        </div>
+        <% if (twoFAEnabled) { %>
+          <span class="badge badge-success" data-testid="sec-2fa-state">Enabled (admin)</span>
+        <% } else { %>
+          <button class="btn btn-secondary btn-sm" data-testid="sec-2fa-toggle" disabled data-tip="Demo only">Enable 2FA</button>
+        <% } %>
+      </div>
+      <div class="security-row" data-testid="sec-email">
+        <div>
+          <div class="fw-700">Email verification</div>
+          <div class="text-muted" style="font-size:.85rem"><%= currentUser.email %></div>
+        </div>
+        <span class="badge badge-success">Verified</span>
+      </div>
+      <div class="security-row" data-testid="sec-recovery">
+        <div>
+          <div class="fw-700">Recovery codes</div>
+          <div class="text-muted" style="font-size:.85rem">10 single-use codes for emergency access.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" disabled data-testid="sec-gen-codes" data-tip="Demo only">Generate codes</button>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card mb-3" id="section-notifications" data-testid="section-notifications">
+      <h3>Notification preferences</h3>
+      <form method="post" action="/auth/settings" data-testid="prefs-form">
+        <input type="hidden" name="action" value="preferences">
+        <div class="pref-row" data-testid="pref-email">
+          <div>
+            <div class="fw-700">Account & order emails</div>
+            <div class="text-muted" style="font-size:.85rem">Receipts, shipping updates, security alerts.</div>
+          </div>
+          <label class="switch"><input type="checkbox" name="emailUpdates" <%= prefs.emailUpdates ? 'checked' : '' %> data-testid="pref-email-toggle"><span class="slider"></span></label>
+        </div>
+        <div class="pref-row" data-testid="pref-news">
+          <div>
+            <div class="fw-700">Product news</div>
+            <div class="text-muted" style="font-size:.85rem">Occasional updates about new features.</div>
+          </div>
+          <label class="switch"><input type="checkbox" name="productNews" <%= prefs.productNews ? 'checked' : '' %> data-testid="pref-news-toggle"><span class="slider"></span></label>
+        </div>
+        <div class="pref-row" data-testid="pref-digest">
+          <div>
+            <div class="fw-700">Weekly digest</div>
+            <div class="text-muted" style="font-size:.85rem">Summary of activity once a week.</div>
+          </div>
+          <label class="switch"><input type="checkbox" name="weeklyDigest" <%= prefs.weeklyDigest ? 'checked' : '' %> data-testid="pref-digest-toggle"><span class="slider"></span></label>
+        </div>
+        <div class="pref-row" data-testid="pref-sms">
+          <div>
+            <div class="fw-700">SMS alerts</div>
+            <div class="text-muted" style="font-size:.85rem">Critical alerts only.</div>
+          </div>
+          <label class="switch"><input type="checkbox" name="smsAlerts" <%= prefs.smsAlerts ? 'checked' : '' %> data-testid="pref-sms-toggle"><span class="slider"></span></label>
+        </div>
+        <button type="submit" class="btn btn-primary mt-2" data-testid="settings-save-prefs">Save preferences</button>
+      </form>
+    </div>
+
+    <!-- Sessions -->
+    <div class="card mb-3" id="section-sessions" data-testid="section-sessions">
+      <h3>Active sessions</h3>
+      <p class="text-muted mb-2" style="font-size:.88rem">Devices currently signed in to your account.</p>
+      <div class="table-wrap" style="border:none">
+        <table class="table compact" data-testid="sessions-table">
+          <thead><tr><th>Device</th><th>Location</th><th>Last seen</th><th></th></tr></thead>
+          <tbody>
+            <tr data-testid="session-this">
+              <td><strong>This browser</strong> <span class="badge badge-brand" style="margin-left:6px">current</span></td>
+              <td>Local</td>
+              <td>Just now</td>
+              <td><button class="btn btn-sm btn-ghost" disabled>—</button></td>
+            </tr>
+            <tr data-testid="session-mobile">
+              <td>iPhone · Safari</td>
+              <td>Bangalore, IN</td>
+              <td>2 days ago</td>
+              <td><button class="btn btn-sm btn-secondary" data-testid="revoke-mobile">Revoke</button></td>
+            </tr>
+            <tr data-testid="session-desktop">
+              <td>Windows · Chrome</td>
+              <td>San Francisco, US</td>
+              <td>1 week ago</td>
+              <td><button class="btn btn-sm btn-secondary" data-testid="revoke-desktop">Revoke</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn btn-secondary mt-2" data-testid="revoke-all">Sign out all other sessions</button>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="card mb-3" id="section-danger" data-testid="section-danger" style="border-color:rgba(239,68,68,.3)">
+      <h3 class="text-danger">Danger zone</h3>
+      <p class="text-muted mb-3" style="font-size:.88rem">Deleting your account is irreversible. (In demo mode this just signs you out.)</p>
+      <form method="post" action="/auth/settings" data-testid="delete-form" onsubmit="return confirm('Really delete your account?')">
+        <input type="hidden" name="action" value="delete">
+        <div class="form-group">
+          <label class="form-label">Type <code>DELETE</code> to confirm</label>
+          <input type="text" name="confirm" class="form-control" placeholder="DELETE" data-testid="delete-confirm-text">
+        </div>
+        <button type="submit" class="btn btn-danger" data-testid="delete-account">Delete my account</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .settings-nav .nav-item { font-size: .9rem; padding: 9px 12px; }
+  .security-row,
+  .pref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+  }
+  .security-row:last-child,
+  .pref-row:last-child { border-bottom: none; }
+</style>
+
+<script>
+  // Side-nav active state on scroll
+  const sectionLinks = document.querySelectorAll('.settings-nav [data-jump]');
+  const sections = [...sectionLinks].map(a => document.getElementById(a.dataset.jump)).filter(Boolean);
+  function updateActive() {
+    let current = sections[0]?.id;
+    for (const s of sections) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= 120) current = s.id;
+    }
+    sectionLinks.forEach(a => a.classList.toggle('active', a.dataset.jump === current));
+  }
+  window.addEventListener('scroll', updateActive);
+  updateActive();
+
+  // Smooth scroll on click
+  sectionLinks.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.getElementById(a.dataset.jump);
+    if (t) window.scrollTo({ top: t.offsetTop - 90, behavior: 'smooth' });
+    history.replaceState(null, '', '#' + a.dataset.jump);
+  }));
+
+  // Auto-jump to last edited section after save
+  <% if (typeof lastSection !== 'undefined' && lastSection) { %>
+    setTimeout(() => document.getElementById('section-<%= lastSection === 'preferences' ? 'notifications' : lastSection %>')?.scrollIntoView({ behavior: 'smooth' }), 80);
+  <% } %>
+</script>

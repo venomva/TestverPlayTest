@@ -1,0 +1,25 @@
+{
+  "name": "testverqa-playground",
+  "version": "1.0.0",
+  "description": "A comprehensive web application playground for testing any test automation tool. No database required.",
+  "main": "src/server/index.js",
+  "scripts": {
+    "start": "node src/server/index.js",
+    "dev": "nodemon src/server/index.js"
+  },
+  "keywords": ["test-automation", "selenium", "playwright", "cypress", "playground"],
+  "author": "TestverQA",
+  "license": "MIT",
+  "dependencies": {
+    "@faker-js/faker": "^8.4.1",
+    "cookie-parser": "^1.4.6",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

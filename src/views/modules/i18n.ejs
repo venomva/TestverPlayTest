@@ -1,0 +1,35 @@
+<div class="page-header">
+  <div>
+    <div class="eyebrow">Module T</div>
+    <h1 data-testid="page-title">i18n &amp; RTL</h1>
+    <p>Switch language to see translated text and RTL layout (Arabic).</p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <h3>Choose language</h3>
+  <div class="flex flex-gap-1">
+    <a href="?lang=en" class="btn <%= lang==='en'?'btn-primary':'btn-secondary' %>" data-testid="lang-en">English</a>
+    <a href="?lang=es" class="btn <%= lang==='es'?'btn-primary':'btn-secondary' %>" data-testid="lang-es">Español</a>
+    <a href="?lang=ja" class="btn <%= lang==='ja'?'btn-primary':'btn-secondary' %>" data-testid="lang-ja">日本語</a>
+    <a href="?lang=ar" class="btn <%= lang==='ar'?'btn-primary':'btn-secondary' %>" data-testid="lang-ar">العربية (RTL)</a>
+  </div>
+</div>
+
+<div class="card" dir="<%= isRtl ? 'rtl' : 'ltr' %>" data-testid="i18n-card">
+  <h2 data-testid="i18n-hello"><%= t.hello %> 👋</h2>
+  <p data-testid="i18n-welcome"><%= t.welcome %></p>
+  <button class="btn btn-primary" data-testid="i18n-cta"><%= t.cta %></button>
+  <div class="divider"></div>
+  <div class="grid grid-3">
+    <div><div class="text-muted">Date</div><strong data-testid="i18n-date"><%= t.date %>: <%= new Date().toLocaleDateString(lang === 'ja' ? 'ja-JP' : lang === 'es' ? 'es-ES' : lang === 'ar' ? 'ar-EG' : 'en-US') %></strong></div>
+    <div><div class="text-muted">Number</div><strong data-testid="i18n-number">42 <%= t.items %></strong></div>
+    <div><div class="text-muted">Currency</div><strong data-testid="i18n-currency"><%= new Intl.NumberFormat(lang === 'ja' ? 'ja-JP' : lang === 'es' ? 'es-ES' : lang === 'ar' ? 'ar-EG' : 'en-US', { style: 'currency', currency: lang === 'ja' ? 'JPY' : lang === 'es' ? 'EUR' : lang === 'ar' ? 'SAR' : 'USD' }).format(1234.56) %></strong></div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <h3>Special characters input</h3>
+  <p class="text-muted">Test that your tool can type unicode, emoji, accents.</p>
+  <input class="form-control" data-testid="unicode-input" placeholder="Try: 你好, مرحبا, 🚀, café">
+</div>

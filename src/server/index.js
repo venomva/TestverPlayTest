@@ -8,6 +8,10 @@ const { Server } = require('socket.io');
 const { getStore, seed } = require('./store/store');
 
 const app = express();
+// Hosted behind Google's load balancer: trust its X-Forwarded-* headers so
+// req.ip / req.protocol are the visitor's. Harmless when run locally.
+app.set('trust proxy', true);
+app.disable('x-powered-by');
 const server = http.createServer(app);
 const io = new Server(server);
 
@@ -19,8 +23,10 @@ app.set('views', path.join(__dirname, '..', 'views'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
+const sessionStore = new session.MemoryStore();
 app.use(session({
-  secret: 'testverqa-playground-secret',
+  store: sessionStore,
+  secret: process.env.SESSION_SECRET || 'testverqa-playground-secret',
   resave: false,
   saveUninitialized: true,
   cookie: { maxAge: 1000 * 60 * 60 * 24 }
@@ -28,7 +34,24 @@ app.use(session({
 
 // Static
 app.use('/static', express.static(path.join(__dirname, '..', 'public')));
-app.use('/uploads', express.static(path.join(__dirname, '..', '..', 'uploads')));
+// TestverQA Mobile, the practice Android app that shops in this same store.
+app.use('/downloads', express.static(path.join(__dirname, '..', '..', 'downloads'), {
+  index: false,
+  setHeaders: (res, file) => {
+    if (file.endsWith('.apk')) res.set('Content-Type', 'application/vnd.android.package-archive');
+    res.set('Content-Disposition', 'attachment');
+    res.set('Cache-Control', 'public, max-age=3600');
+  },
+}));
+// Uploaded files are visitor content: always download them, never render them
+// as a page on this site.
+app.use('/uploads', express.static(path.join(__dirname, '..', '..', 'uploads'), {
+  setHeaders: (res) => {
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Content-Disposition', 'attachment');
+    res.set('Content-Security-Policy', "default-src 'none'; sandbox");
+  },
+}));
 
 // Make user + store available to all views
 app.use((req, res, next) => {
@@ -60,6 +83,7 @@ app.use('/locators', require('./routes/locators'));
 app.use('/edge', require('./routes/edge'));
 app.use('/i18n', require('./routes/i18n'));
 app.use('/a11y', require('./routes/a11y'));
+app.use('/api/mobile', require('./routes/mobile'));
 app.use('/api', require('./routes/api'));
 app.use('/api-docs', require('./routes/apidocs'));
 app.use('/debug', require('./routes/debug'));
@@ -71,6 +95,10 @@ app.use((req, res) => {
 
 // Sockets
 require('./sockets/index')(io);
+
+// The built-in session store only drops an expired session when it is read
+// again; sweep it so a public site doesn't keep every visitor's session.
+setInterval(() => sessionStore.all(() => {}), 10 * 60 * 1000).unref();
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {

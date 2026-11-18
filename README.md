@@ -74,6 +74,17 @@ npm run dev
 - Tables module: `/tables/data` (server-side paging/sorting/filtering)
 - Files module: `POST /files/upload`, `GET /files/download/:type`
 
+## 📱 Mobile app (TestverQA Mobile)
+
+The Android practice app in `E:\TestverQAMobile` shops in this same store — same
+accounts, products, coupons and orders — through a JSON API under `/api/mobile`
+(`routes/mobile.js`): `login` (+ `login/2fa` for admin), `logout`, `me`,
+`categories`, `products[/:id]`, `cart` + `cart/add|update|remove|coupon|shipping`,
+`checkout`, `orders[/:number]`. Sign in returns a token; send it as
+`Authorization: Bearer <token>`. Orders placed in the app open on the web at
+`/shop/order/<ORD-…>`, and `POST /api/reset` signs every app user out. From the
+Android emulator the site is `http://10.0.2.2:<port>`. See that project's README.
+
 ## ⌨️ Conventions for automation
 
 - Every interactive element has `data-testid="..."`

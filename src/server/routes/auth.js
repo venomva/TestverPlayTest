@@ -2,7 +2,13 @@ const express = require('express');
 const { getStore, nextId } = require('../store/store');
 const router = express.Router();
 
-const failedAttempts = {};
+// Failed sign-ins per username, kept in the store so Reset state (or
+// POST /api/reset) unlocks a locked account — the playground is shared.
+function attemptsStore() {
+  const store = getStore();
+  if (!store.webAttempts) store.webAttempts = {};
+  return store.webAttempts;
+}
 
 router.get('/login', (req, res) => {
   res.renderPage('modules/auth/login', { title: 'Sign in', page: 'auth-login', layout: false });
@@ -12,6 +18,7 @@ router.post('/login', (req, res) => {
   const { username, password, remember } = req.body;
   const store = getStore();
   const user = store.users.find(u => u.username === username || u.email === username);
+  const failedAttempts = attemptsStore();
   failedAttempts[username] = failedAttempts[username] || 0;
 
   if (failedAttempts[username] >= 5) {

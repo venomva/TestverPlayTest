@@ -25,8 +25,22 @@ router.post('/upload', upload.array('files', 10), (req, res) => {
     store.uploads.push(meta);
     return meta;
   });
+  trimUploads(store);
   res.json({ ok: true, uploaded: result });
 });
+
+// The site is shared and public: keep only the newest uploads (by count and by
+// total size) so the server's disk can't fill up.
+const MAX_UPLOADS = 50;
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+function trimUploads(store) {
+  let total = store.uploads.reduce((n, u) => n + (u.size || 0), 0);
+  while (store.uploads.length > MAX_UPLOADS || (total > MAX_UPLOAD_BYTES && store.uploads.length > 1)) {
+    const old = store.uploads.shift();
+    total -= old.size || 0;
+    try { fs.unlinkSync(path.join(uploadDir, path.basename(old.path))); } catch {}
+  }
+}
 
 router.delete('/upload/:id', (req, res) => {
   const store = getStore();

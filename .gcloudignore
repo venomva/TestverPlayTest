@@ -2,6 +2,5 @@
 /uploads
 .git
 .playwright-mcp
-/vert-s3.jpeg
 *.log
 .env

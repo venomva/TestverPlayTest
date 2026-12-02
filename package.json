@@ -8,7 +8,7 @@
     "dev": "nodemon src/server/index.js"
   },
   "keywords": ["test-automation", "selenium", "playwright", "cypress", "playground"],
-  "author": "TestverQA",
+  "author": "Venomva",
   "license": "MIT",
   "dependencies": {
     "@faker-js/faker": "^8.4.1",

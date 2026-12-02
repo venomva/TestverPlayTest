@@ -133,4 +133,4 @@ src/
 
 ## 📝 License
 
-MIT — use freely.
+MIT — use freely. See [LICENSE](LICENSE). Made by Venomva, the company behind Testver.
